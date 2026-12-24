@@ -14,9 +14,11 @@ trigger Fever Mode.
 
 ## Controls
 
-The snake steers through a full 360° in fine digitised 3° steps
-(120 possible directions), so it curves smoothly in any direction,
-diagonals included.
+The snake steers through a full 360° in fine digitised 1° steps
+(360 possible directions), so it curves smoothly in any direction,
+diagonals included. Controls are tuned for low latency: small deadzones,
+the freshest pointer sample, and fast turn response with just enough
+momentum to keep the physics feel.
 
 - **Touch:** drag anywhere on the board — a floating stick appears under
   your thumb — or use the thumb stick below the board.

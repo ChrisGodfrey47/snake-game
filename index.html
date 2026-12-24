@@ -103,7 +103,7 @@
     height:100%;width:100%;border-radius:999px;
     background:linear-gradient(90deg,var(--accent),var(--accent2),#ffd84d);
     transform:scaleX(0);transform-origin:left center;
-    transition:transform .12s linear;
+    transition:transform .04s linear;
   }
   .meter-card.fever{border-color:#ffd84d;box-shadow:0 0 0 3px rgba(255,216,77,.25),0 10px 34px rgba(255,170,40,.25)}
   .meter-card.fever .meter-fill{background:linear-gradient(90deg,#ff5d8f,#ffd84d,#7CFC9A,#4dd8ff,#b78bff,#ff5d8f);background-size:220% 100%;animation:slide 1.1s linear infinite}
@@ -299,12 +299,12 @@
      No engine, no libraries — a handful of scalars per frame, so it
      stays light on a phone. */
   var SIZE = 840, CELL = 40, GRID = 21;
-  var ANGLE_STEP = Math.PI / 60;          // 3° digitised steering: 120 directions
+  var ANGLE_STEP = Math.PI / 180;         // 1° digitised steering: near-continuous, no stepping feel
   var HEAD_R = 17;
   var START_LENGTH = 124, GROW_PER_ORB = 38;
 
   var canvas = document.getElementById("game");
-  var ctx = canvas.getContext("2d");
+  var ctx = canvas.getContext("2d", {alpha:false, desynchronized:true});
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* Eight neon worlds. Each recolours the page, the board, the
@@ -547,8 +547,11 @@
     food = emptyPoint(200);
     applyTheme(); updateHud();
   }
+  var bodyColors = [];
   function applyTheme(){
     var th = theme();
+    bodyColors = [];
+    for(var ci = 0; ci < 25; ci++) bodyColors.push(mixHex(th.snakeA, th.snakeB, ci / 24));
     document.documentElement.style.setProperty("--accent", th.accent);
     document.documentElement.style.setProperty("--accent2", th.accent2);
     bgCache = null; // repaint board for the new world
@@ -656,8 +659,8 @@
     }
     reset();
     state = "playing";
-    startDelayUntil = now() + 320;
-    speedNow = cruiseSpeed() * 0.25;   // launch from rest, physics does the rest
+    startDelayUntil = now() + 140;
+    speedNow = cruiseSpeed() * 0.55;   // launch already moving, physics does the rest
     el.overlay.classList.add("hidden");
     el.playBtn.textContent = "⏸ Pause";
   }
@@ -791,27 +794,27 @@
     var err = wrapAngle(targetAngle - headingRaw);
     var lengthFactor = 1 + Math.max(0, snakeLength - START_LENGTH) / 900;
     var speedFactor = 1 + Math.max(0, speedNow - 200) / 700;
-    var maxTurn = 4.6 / (lengthFactor * speedFactor);
+    var maxTurn = 6.6 / (lengthFactor * speedFactor);
     if(boosting) maxTurn *= 0.78;               // committed at speed
     if(graceUntil) maxTurn *= 1.9;              // desperate save swerve
     if(feverActive()) maxTurn *= 1.12;
-    var desiredAngVel = clamp(err * 7, -maxTurn, maxTurn);
-    angVel += (desiredAngVel - angVel) * (1 - Math.exp(-dt * 11));
+    var desiredAngVel = clamp(err * 16, -maxTurn, maxTurn);
+    angVel += (desiredAngVel - angVel) * (1 - Math.exp(-dt * 30));
     headingRaw = wrapAngle(headingRaw + angVel * dt);
     heading = quantize(headingRaw);
 
     // --- speed: thrust, drag, scrub, boost ---
     var cruise = cruiseSpeed() * (coasting ? 0.45 : 1);
-    var accel = (cruise - speedNow) * 2.1;                 // thrust vs drag equilibrium
+    var accel = (cruise - speedNow) * 3.6;                 // thrust vs drag equilibrium
     accel -= Math.abs(angVel) * speedNow * 0.055;          // hard turns scrub speed
-    if(boosting) accel += 460;                             // boost thrust
+    if(boosting) accel += 760;                             // boost thrust
     if(graceUntil) accel -= speedNow * 1.4;                // braking in the save window
     speedNow = clamp(speedNow + accel * dt, 0, 560);
 
     // --- grip: velocity direction lags heading -> drift ---
-    var grip = feverActive() ? 10.5 : 7.2;
-    if(boosting) grip = 5.2;                               // slides more under boost
-    if(graceUntil) grip = 12;                              // tyres bite for the save
+    var grip = feverActive() ? 15 : 12;
+    if(boosting) grip = 8.5;                               // slides more under boost
+    if(graceUntil) grip = 17;                              // tyres bite for the save
     velAngle = wrapAngle(velAngle + wrapAngle(heading - velAngle) * (1 - Math.exp(-dt * grip)));
 
     // smooth growth toward target length
@@ -1140,13 +1143,13 @@
 
     // soft shadow
     ctx.fillStyle = "rgba(0,0,0,.34)";
-    for(i = sampleCount - 1; i >= 0; i -= 2){
+    for(i = sampleCount - 1; i >= 0; i -= 3){
       p = samplePool[i];
       ctx.beginPath(); ctx.arc(p.x + 5, p.y + 9, p.r, 0, 6.29); ctx.fill();
     }
     // outer glow pass
     ctx.globalCompositeOperation = "lighter";
-    for(i = sampleCount - 1; i >= 0; i -= 2){
+    for(i = sampleCount - 1; i >= 0; i -= 3){
       p = samplePool[i];
       frac = snakeLength ? p.dist / snakeLength : 0;
       ctx.fillStyle = fever
@@ -1162,7 +1165,7 @@
       frac = snakeLength ? p.dist / snakeLength : 0;
       ctx.fillStyle = fever
         ? "hsl(" + ((t / 4 + frac * 300) % 360) + ",92%," + (58 - frac * 10) + "%)"
-        : mixHex(th.snakeA, th.snakeB, frac);
+        : bodyColors[Math.min(24, (frac * 24) | 0)];
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
       // segment ring every ~45px
       if(p.dist > 30 && Math.round(p.dist) % 45 < 9 && p.r > 6){
@@ -1173,7 +1176,7 @@
     }
     // glossy highlight stripe, offset toward the light
     ctx.fillStyle = "rgba(255,255,255,.30)";
-    for(i = sampleCount - 1; i >= 0; i -= 1){
+    for(i = sampleCount - 1; i >= 0; i -= 2){
       p = samplePool[i];
       if(p.r < 4) continue;
       ctx.beginPath();
@@ -1368,21 +1371,28 @@
     ctx.fillStyle = "rgba(0,0,0,.4)";
     roundRectPath(x + 3, y + 6, w, w, 10); ctx.fill();
 
-    var grad = ctx.createLinearGradient(x, y, x + w, y + w);
-    grad.addColorStop(0, mixHex(th.block, "#ffffff", .22));
-    grad.addColorStop(.5, th.block);
-    grad.addColorStop(1, mixHex(th.block, "#000000", .35));
-    ctx.fillStyle = grad;
+    if(!b._grad){
+      var grad = ctx.createLinearGradient(x, y, x + w, y + w);
+      grad.addColorStop(0, mixHex(th.block, "#ffffff", .22));
+      grad.addColorStop(.5, th.block);
+      grad.addColorStop(1, mixHex(th.block, "#000000", .35));
+      b._grad = grad;
+      var frnd = seeded(b.seed);
+      b._facets = [];
+      for(var fi = 0; fi < 4; fi++)
+        b._facets.push([cx + (frnd() - .5) * 8, cy + (frnd() - .5) * 8,
+                        x + 4 + frnd() * (w - 8), y + 4 + frnd() * (w - 8)]);
+    }
+    ctx.fillStyle = b._grad;
     roundRectPath(x, y, w, w, 10); ctx.fill();
 
-    // facets
-    var rnd = seeded(b.seed);
+    // facets (cached on the block)
     ctx.strokeStyle = rgbaHex(th.blockEdge, .35);
     ctx.lineWidth = 1.4;
     for(var i = 0; i < 4; i++){
       ctx.beginPath();
-      ctx.moveTo(cx + (rnd() - .5) * 8, cy + (rnd() - .5) * 8);
-      ctx.lineTo(x + 4 + rnd() * (w - 8), y + 4 + rnd() * (w - 8));
+      ctx.moveTo(b._facets[i][0], b._facets[i][1]);
+      ctx.lineTo(b._facets[i][2], b._facets[i][3]);
       ctx.stroke();
     }
     // inner diamond core
@@ -1548,6 +1558,9 @@
     timeScale += (targetScale - timeScale) * (1 - Math.exp(-dtReal * (targetScale < timeScale ? 30 : 7)));
     var dt = dtReal * timeScale;
 
+    if((heldTurn.q || heldTurn.e) && (state === "playing" || state === "celebrating")){
+      targetAngle = wrapAngle(targetAngle + ((heldTurn.e ? 1 : 0) - (heldTurn.q ? 1 : 0)) * 5.6 * dt);
+    }
     if(state === "celebrating"){
       physics(dt, true);
       if(t >= celebrateUntil){
@@ -1569,10 +1582,10 @@
       if(t < startDelayUntil){
         // brief launch window: steering live, snake eases in
         var err = wrapAngle(targetAngle - headingRaw);
-        headingRaw = wrapAngle(headingRaw + clamp(err * 7, -4.6, 4.6) * dt);
+        headingRaw = wrapAngle(headingRaw + clamp(err * 16, -6.6, 6.6) * dt);
         heading = quantize(headingRaw);
         velAngle = heading;
-        speedNow += (cruiseSpeed() * .55 - speedNow) * (1 - Math.exp(-dt * 3));
+        speedNow += (cruiseSpeed() * .85 - speedNow) * (1 - Math.exp(-dt * 6));
         var nx = head.x + Math.cos(velAngle) * speedNow * dt;
         var ny = head.y + Math.sin(velAngle) * speedNow * dt;
         var moved = Math.hypot(nx - head.x, ny - head.y);
@@ -1597,7 +1610,7 @@
         } else if(dopamine > 0){
           dopamine = Math.max(0, dopamine - dtRealMs * 0.0022);
         }
-        updateHud();
+        if((frameCount & 1) === 0) updateHud();
       }
     } else {
       danger = 0;
@@ -1649,6 +1662,7 @@
   var KEYDIRS = {arrowup:[0,-1], w:[0,-1], arrowdown:[0,1], s:[0,1],
                  arrowleft:[-1,0], a:[-1,0], arrowright:[1,0], d:[1,0]};
   var heldKeys = {};
+  var heldTurn = {q:false, e:false};
   function applyHeldKeys(){
     var x = 0, y = 0;
     for(var k in heldKeys){
@@ -1669,7 +1683,8 @@
       e.preventDefault();
       ensureAudio();
       if(state === "idle" || state === "over") start();
-      setTargetAngle(targetAngle + (key === "e" ? 1 : -1) * ANGLE_STEP * 2, true);
+      if(!e.repeat) setTargetAngle(targetAngle + (key === "e" ? 1 : -1) * 0.1, true);
+      heldTurn[key] = true;
     } else if(e.key === " " || e.key === "Enter" || key === "p"){
       if(document.activeElement && document.activeElement.tagName === "BUTTON" && e.key === "Enter") return;
       e.preventDefault(); ensureAudio();
@@ -1683,42 +1698,58 @@
       heldKeys[key] = false;
       if(state === "playing") applyHeldKeys();
     }
+    if(key === "q" || key === "e") heldTurn[key] = false;
   });
-  window.addEventListener("blur", function(){ heldKeys = {}; boostKeys = false; });
+  window.addEventListener("blur", function(){ heldKeys = {}; heldTurn = {q:false, e:false}; boostKeys = false; });
 
   /* ---------- input: board (touch drag + mouse) ---------- */
+  var canvasRect = null, stickRect = null;
   function boardPoint(e){
-    var rect = canvas.getBoundingClientRect();
+    if(!canvasRect) canvasRect = canvas.getBoundingClientRect();
     return {
-      x: (e.clientX - rect.left) / rect.width * SIZE,
-      y: (e.clientY - rect.top) / rect.height * SIZE
+      x: (e.clientX - canvasRect.left) / canvasRect.width * SIZE,
+      y: (e.clientY - canvasRect.top) / canvasRect.height * SIZE
     };
+  }
+  /* Browsers batch pointer moves; the last coalesced sample is the
+     freshest finger position, so steer from that, not the batch head. */
+  function freshest(e){
+    if(e.getCoalescedEvents){
+      var list = e.getCoalescedEvents();
+      if(list && list.length) return list[list.length - 1];
+    }
+    return e;
   }
   canvas.addEventListener("pointerdown", function(e){
     ensureAudio();
+    canvasRect = canvas.getBoundingClientRect();
     if(state !== "playing" && state !== "celebrating") return;
     e.preventDefault();
     var p = boardPoint(e);
     boardDrag = {id:e.pointerId, ox:p.x, oy:p.y, dx:0, dy:0};
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
   });
-  canvas.addEventListener("pointermove", function(e){
+  function boardMove(e){
     if(boardDrag && e.pointerId === boardDrag.id){
       e.preventDefault();
-      var p = boardPoint(e);
+      var p = boardPoint(freshest(e));
       var dx = p.x - boardDrag.ox, dy = p.y - boardDrag.oy;
       var len = Math.hypot(dx, dy);
       var clampLen = Math.min(len, 54);
       boardDrag.dx = len ? dx / len * clampLen : 0;
       boardDrag.dy = len ? dy / len * clampLen : 0;
       boostBoard = len > 105;               // drag far = surge
-      if(len > 16) setTargetAngle(Math.atan2(dy, dx), true);
+      if(len > 7) setTargetAngle(Math.atan2(dy, dx), true);
     } else if(e.pointerType === "mouse" && e.buttons === 0 && state === "playing"){
-      var q = boardPoint(e);
+      var q = boardPoint(freshest(e));
       var mx = q.x - head.x, my = q.y - head.y;
-      if(mx * mx + my * my > 40 * 40) setTargetAngle(Math.atan2(my, mx), false);
+      if(mx * mx + my * my > 20 * 20) setTargetAngle(Math.atan2(my, mx), false);
     }
-  });
+  }
+  canvas.addEventListener("pointermove", boardMove, {passive:false});
+  /* pointerrawupdate fires ahead of the frame-aligned pointermove
+     where supported (Chrome/Android) — steering lands a frame sooner. */
+  canvas.addEventListener("pointerrawupdate", boardMove, {passive:false});
   function endBoardDrag(e){
     if(boardDrag && e.pointerId === boardDrag.id){ boardDrag = null; boostBoard = false; }
   }
@@ -1729,7 +1760,8 @@
   /* ---------- input: thumb stick + boost button ---------- */
   var stickPointerId = null;
   function stickSteer(e){
-    var rect = el.stick.getBoundingClientRect();
+    if(!stickRect) stickRect = el.stick.getBoundingClientRect();
+    var rect = stickRect;
     var dx = e.clientX - (rect.left + rect.width / 2);
     var dy = e.clientY - (rect.top + rect.height / 2);
     var len = Math.hypot(dx, dy);
@@ -1739,23 +1771,26 @@
     el.stickKnob.style.transform =
       "translate(-50%,-50%) translate(" + kx + "px," + ky + "px)";
     boostStick = len > rect.width * 0.42;   // push to the edge = surge
-    if(len > 9) setTargetAngle(Math.atan2(dy, dx), true);
+    if(len > 4) setTargetAngle(Math.atan2(dy, dx), true);
   }
   el.stick.addEventListener("pointerdown", function(e){
     if(stickPointerId !== null) return;
     e.preventDefault();
     ensureAudio();
     stickPointerId = e.pointerId;
+    stickRect = el.stick.getBoundingClientRect();
     el.stick.classList.remove("released");
     try{ el.stick.setPointerCapture(e.pointerId); }catch(err){}
     if(state === "idle" || state === "over") start();
     stickSteer(e);
   });
-  el.stick.addEventListener("pointermove", function(e){
+  function stickMove(e){
     if(e.pointerId !== stickPointerId) return;
     e.preventDefault();
-    stickSteer(e);
-  });
+    stickSteer(freshest(e));
+  }
+  el.stick.addEventListener("pointermove", stickMove, {passive:false});
+  el.stick.addEventListener("pointerrawupdate", stickMove, {passive:false});
   function endStick(e){
     if(e.pointerId !== stickPointerId) return;
     stickPointerId = null;
@@ -1814,7 +1849,8 @@
   document.addEventListener("visibilitychange", function(){
     if(document.hidden && state === "playing") pause();
   });
-  window.addEventListener("resize", fitCanvas);
+  window.addEventListener("resize", function(){ canvasRect = null; stickRect = null; fitCanvas(); });
+  window.addEventListener("scroll", function(){ canvasRect = null; stickRect = null; }, {passive:true});
 
   reset();
   fitCanvas();
