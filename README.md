@@ -25,7 +25,10 @@ toggle, pause and restart, and a last-second save window before a crash.
 
 ## Play
 
-Open `index.html` in any modern browser. The game is a single
+**Play it online:** https://chrisgodfrey47.github.io/snake-game/
+
+No download needed — it runs directly in your browser. Alternatively, open
+`index.html` locally in any modern browser. The game is a single
 self-contained HTML file with no build step and no dependencies, and it is
 kept lightweight so it does not burden the hardware.
 
