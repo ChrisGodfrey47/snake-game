@@ -8,102 +8,100 @@
 <title>Snake Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500;1,6..72,600&family=Public+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --accent:#22c55e; --accent2:#ff5a76;
-    --bg:#eef6f0; --ink:#14231b; --muted:#5a6f62; --panel:#ffffff; --line:#d8e6dc;
-    --shadow:0 18px 45px rgba(20,60,40,.16);
+    --accent:#5b8c3e; --accent2:#b7792b;
+    --bg:#dde3d8; --ink:#1c2a1e; --muted:#5d6f5e; --panel:#f2f4ec; --line:#c3cdb9;
+    --shadow:0 22px 50px rgba(24,44,26,.28);
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0a120e; --ink:#eef7f0; --muted:#9db8a8; --panel:#132019; --line:#24382c; --shadow:0 18px 45px rgba(0,0,0,.5); }
+    :root{ --bg:#0d1510; --ink:#e8eee2; --muted:#9db09b; --panel:#16211a; --line:#2a3b2e; --shadow:0 22px 50px rgba(0,0,0,.6); }
   }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
-    font-family:"Nunito",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,sans-serif; background:var(--bg); color:var(--ink);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
     transition:background .6s ease;
     overscroll-behavior:none;
   }
   button{font:inherit;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 28px}
-  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
-  h1{font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(28px,5vw,44px);line-height:1.02;margin:0;letter-spacing:.2px}
-  h1 .pop{color:var(--accent);transition:color .5s}
-  .sub{color:var(--muted);font-weight:700;margin:6px 0 0;font-size:15px}
+  .wrap{max-width:1060px;margin:0 auto;padding:20px 16px 30px}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  h1{font-family:"Newsreader",Georgia,serif;font-weight:700;font-size:clamp(32px,5.4vw,50px);line-height:1.02;margin:0;letter-spacing:-.01em}
+  h1 .pop{font-style:italic;font-weight:600;color:var(--accent);transition:color .5s}
+  .sub{color:var(--muted);font-weight:500;margin:8px 0 0;font-size:15px;line-height:1.5;max-width:560px}
   .controls{display:flex;gap:8px;flex-wrap:wrap}
   .btn{
-    border:2px solid var(--line);background:var(--panel);color:var(--ink);
-    border-radius:999px;padding:9px 18px;font-weight:900;font-size:15px;
+    border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:12px;padding:9px 18px;font-weight:800;font-size:15px;
     transition:transform .12s ease,border-color .2s;
   }
   .btn:hover{border-color:var(--accent)}
   .btn:active{transform:scale(.96)}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#08130c;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 45%,transparent)}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#f4f8ee;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 45%,transparent)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:18px;align-items:start}
   @media (max-width:780px){ .layout{grid-template-columns:1fr} }
-  .board-wrap{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);line-height:0}
+  .board-wrap{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);line-height:0;outline:1px solid rgba(0,0,0,.25)}
   canvas#game{
-    width:100%;height:auto;display:block;background:#102a22;cursor:crosshair;
+    width:100%;height:auto;display:block;background:#22331f;cursor:crosshair;
     touch-action:none;user-select:none;-webkit-user-select:none;
     -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
     overscroll-behavior:contain;
   }
   .overlay{
     position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;padding:24px;line-height:1.35;color:#fff;
-    background:radial-gradient(ellipse at center,rgba(0,0,0,.42),rgba(0,0,0,.62));
+    text-align:center;padding:24px;line-height:1.45;color:#f2f5ea;
+    background:radial-gradient(ellipse at center,rgba(10,20,12,.38),rgba(6,14,8,.68));
     transition:opacity .25s ease;
   }
   .overlay.hidden{opacity:0;pointer-events:none}
-  .overlay .big{font-family:"Fredoka",sans-serif;font-size:clamp(34px,7vw,56px);font-weight:700;margin:0;text-shadow:0 4px 24px rgba(0,0,0,.45)}
-  .overlay p{font-weight:800;margin:10px 0 18px;max-width:420px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-  .overlay .btn{font-size:18px;padding:13px 34px}
+  .overlay .big{font-family:"Newsreader",Georgia,serif;font-size:clamp(36px,7vw,58px);font-weight:700;margin:0;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+  .overlay p{font-weight:500;margin:10px 0 18px;max-width:440px;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+  .overlay .btn{font-size:17px;padding:13px 32px}
   .banner{
-    position:absolute;left:0;right:0;top:16%;text-align:center;pointer-events:none;line-height:1.15;
-    opacity:0;transform:scale(.8);transition:opacity .18s ease,transform .18s cubic-bezier(.2,1.6,.4,1);
+    position:absolute;left:0;right:0;top:15%;text-align:center;pointer-events:none;line-height:1.15;
+    opacity:0;transform:translateY(8px);transition:opacity .25s ease,transform .35s ease;
   }
-  .banner.show{opacity:1;transform:scale(1)}
-  .banner .lvl{font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(36px,8vw,64px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25),0 10px 34px rgba(0,0,0,.5)}
-  .banner .theme{font-weight:900;font-size:clamp(15px,3vw,20px);color:#ffe98a;text-shadow:0 2px 12px rgba(0,0,0,.7);letter-spacing:.14em;text-transform:uppercase}
+  .banner.show{opacity:1;transform:translateY(0)}
+  .banner .lvl{font-family:"Newsreader",Georgia,serif;font-weight:700;font-size:clamp(38px,8vw,66px);color:#f7f9ef;text-shadow:0 3px 0 rgba(0,0,0,.25),0 12px 36px rgba(0,0,0,.55)}
+  .banner .theme{font-weight:800;font-size:clamp(14px,3vw,19px);color:#e9d99a;text-shadow:0 2px 12px rgba(0,0,0,.75);letter-spacing:.16em;text-transform:uppercase}
   .side{display:flex;flex-direction:column;gap:14px}
   @media (max-width:780px){ .side{order:-1} }
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media (max-width:780px){ .stats{grid-template-columns:repeat(4,1fr)} }
   @media (max-width:440px){ .stats{grid-template-columns:repeat(2,1fr)} }
-  .stat{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
-  .stat .label{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .stat .value{font-family:"Fredoka",sans-serif;font-size:28px;font-weight:700;line-height:1.15}
+  .stat{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+  .stat .label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .stat .value{font-family:"Newsreader",Georgia,serif;font-size:29px;font-weight:700;line-height:1.15}
   .stat.combo-hot .value{color:var(--accent2)}
-  .meter-card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px}
-  .meter-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:900}
+  .meter-card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+  .meter-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
   .meter-head .name{font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-  .meter-head .pct{font-family:"Fredoka",sans-serif;font-size:20px}
-  .meter{height:18px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:8px}
+  .meter-head .pct{font-family:"Newsreader",Georgia,serif;font-size:20px}
+  .meter{height:16px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:8px;box-shadow:inset 0 1px 4px rgba(0,0,0,.18)}
   .meter-fill{
     height:100%;width:100%;border-radius:999px;
-    background:linear-gradient(90deg,var(--accent),#facc15,var(--accent2));
+    background:linear-gradient(90deg,#7a9a4d,#c9a13b,#b7792b);
     transform:scaleX(0);transform-origin:left center;
     transition:transform .12s linear;
   }
-  .meter-card.fever{border-color:#facc15;box-shadow:0 0 0 3px rgba(250,204,21,.35),0 10px 30px rgba(250,204,21,.25)}
-  .meter-card.fever .meter-fill{background:linear-gradient(90deg,#f472b6,#facc15,#4ade80,#38bdf8,#a78bfa);background-size:200% 100%;animation:slide 1s linear infinite}
+  .meter-card.fever{border-color:#c9a13b;box-shadow:0 0 0 3px rgba(201,161,59,.3),0 10px 30px rgba(201,161,59,.22)}
+  .meter-card.fever .meter-fill{background:linear-gradient(90deg,#8a6d1f,#e9d99a,#c9a13b,#e9d99a);background-size:200% 100%;animation:slide 1.4s linear infinite}
   @keyframes slide{to{background-position:200% 0}}
-  .meter-note{color:var(--muted);font-size:13px;font-weight:700;margin:8px 0 0}
-  .meter-card.fever .meter-note{color:#d97706}
+  .meter-note{color:var(--muted);font-size:13px;font-weight:500;line-height:1.45;margin:8px 0 0}
+  .meter-card.fever .meter-note{color:#9a7414}
   .dots{display:flex;gap:7px;margin-top:10px}
-  .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:transparent;transition:all .2s}
-  .dot.on{background:var(--accent2);border-color:var(--accent2);transform:scale(1.15)}
-  .how{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px;font-size:14px;font-weight:700;color:var(--muted);line-height:1.55}
+  .dot{width:20px;height:15px;border-radius:50%;border:1.5px solid var(--line);background:transparent;transition:all .2s}
+  .dot.on{background:#e6dcc0;border-color:#b8a678;box-shadow:inset -3px -3px 5px rgba(120,95,40,.35);transform:scale(1.12)}
+  .how{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px;font-size:14px;font-weight:500;color:var(--muted);line-height:1.55}
   .how b{color:var(--ink)}
   .how p{margin:0 0 8px}.how p:last-child{margin:0}
   .how .touch{display:none}
-  kbd{background:color-mix(in srgb,var(--ink) 9%,transparent);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:900;color:var(--ink)}
+  kbd{background:color-mix(in srgb,var(--ink) 9%,transparent);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:800;color:var(--ink)}
 
-  /* Thumb stick: shown on touch screens (and narrow windows). Dragging it
-     in any direction sets the snake's heading — full 360°. */
   .stick-wrap{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:16px}
   @media (max-width:780px), (pointer:coarse){
     .stick-wrap{display:flex}
@@ -111,15 +109,16 @@
   }
   #stick{
     position:relative;width:172px;height:172px;border-radius:50%;
-    background:var(--panel);border:2px solid var(--line);
-    box-shadow:inset 0 2px 14px rgba(0,0,0,.08);
+    background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--panel) 88%,#fff),var(--panel) 75%);
+    border:1.5px solid var(--line);
+    box-shadow:inset 0 3px 16px rgba(30,50,30,.16),0 6px 18px rgba(24,44,26,.14);
     touch-action:none;user-select:none;-webkit-user-select:none;
     -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
     overscroll-behavior:contain;
   }
   #stick::before{
     content:"";position:absolute;inset:36px;border-radius:50%;
-    border:2px dashed var(--line);
+    border:1.5px dashed var(--line);
   }
   #stick .tick{
     position:absolute;width:7px;height:7px;border-radius:50%;
@@ -129,18 +128,18 @@
   #stick .tick.w{left:13px;top:50%} #stick .tick.e{right:6px;top:50%}
   #stickKnob{
     position:absolute;left:50%;top:50%;width:68px;height:68px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 55%,#fff),var(--accent) 72%);
-    box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 -3px 8px rgba(0,0,0,.18);
+    background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--accent) 45%,#fff),var(--accent) 68%,color-mix(in srgb,var(--accent) 72%,#000));
+    box-shadow:0 7px 18px rgba(20,40,20,.35),inset 0 -4px 9px rgba(0,0,0,.25),inset 0 3px 6px rgba(255,255,255,.3);
     transform:translate(-50%,-50%);
     pointer-events:none;
   }
   #stick.released #stickKnob{transition:transform .18s ease}
-  .stick-hint{color:var(--muted);font-weight:800;font-size:13px;margin:0;text-align:center}
+  .stick-hint{color:var(--muted);font-weight:700;font-size:13px;margin:0;text-align:center}
 
   @media (max-width:780px){
     .wrap{padding:12px 12px 24px}
     .top{gap:10px;margin-bottom:10px}
-    h1{font-size:25px}
+    h1{font-size:27px}
     h1 br{display:none}
     .sub{display:none}
     .controls{flex-wrap:nowrap;width:100%}
@@ -151,17 +150,17 @@
     .layout{display:flex;flex-direction:column;gap:10px;align-items:stretch}
     .side{display:contents}
     .stats{order:1;gap:7px;grid-template-columns:repeat(4,1fr)}
-    .stat{padding:6px 9px;border-radius:12px}
+    .stat{padding:6px 9px;border-radius:11px}
     .stat .label{font-size:10px}
     .stat .value{font-size:21px}
-    .meter-card{order:2;padding:9px 12px;border-radius:12px}
-    .meter{height:14px;margin-top:5px}
+    .meter-card{order:2;padding:9px 12px;border-radius:11px}
+    .meter{height:13px;margin-top:5px}
     .meter-note{display:none}
     .meter-head .pct{font-size:16px}
     .meter-card .meter-head{margin-top:0 !important}
     .meter-card .meter-head:nth-of-type(3){margin-top:7px !important}
     .dots{margin-top:6px;gap:6px}
-    .dot{width:14px;height:14px}
+    .dot{width:16px;height:12px}
     .board-col{order:3}
     .how{order:4}
     .how .keys{display:none}
@@ -180,8 +179,8 @@
 <div class="wrap">
   <div class="top">
     <div>
-      <h1>Eat. Level up.<br> <span class="pop">Feel the rush.</span></h1>
-      <p class="sub">Now with full 360° steering. Every level changes the colours, speeds things up, and pays out bigger.</p>
+      <h1>Hunt. Grow.<br> <span class="pop">Shed the old skin.</span></h1>
+      <p class="sub">A living snake, steered through a full 360°. Hunt field mice, swallow them whole, and move through eight habitats — forest floor to night marsh.</p>
     </div>
     <div class="controls">
       <button class="btn primary" id="playBtn" type="button">▶ Play</button>
@@ -196,13 +195,13 @@
       <div class="board-wrap">
         <canvas id="game" width="840" height="840" aria-label="Snake game board. Drag to steer in any direction, point with your mouse, or use arrow keys, WASD, and Q and E to turn."></canvas>
         <div class="banner" id="banner" aria-live="polite">
-          <div class="lvl" id="bannerLvl">Level 2!</div>
-          <div class="theme" id="bannerTheme">Citrus Pop</div>
+          <div class="lvl" id="bannerLvl">Level 2</div>
+          <div class="theme" id="bannerTheme">Sunlit Meadow</div>
         </div>
         <div class="overlay" id="overlay">
-          <p class="big" id="overlayTitle">Ready?</p>
-          <p id="overlayText">Steer in any direction — drag on the board, use the thumb stick, point with your mouse, or use the arrow keys. Eat 5 orbs to level up, chain quick bites for combos, and fill the dopamine meter for Fever Mode.</p>
-          <button class="btn primary" id="overlayBtn" type="button">Start playing</button>
+          <p class="big" id="overlayTitle">The hunt begins</p>
+          <p id="overlayText">Steer in any direction — drag on the board, use the thumb stick, point with your mouse, or use the arrow keys. Catch 5 mice to shed your skin and move to a new habitat. Chain quick catches, and fill the adrenaline meter for Hunt Mode.</p>
+          <button class="btn primary" id="overlayBtn" type="button">Start hunting</button>
         </div>
       </div>
       <div class="stick-wrap">
@@ -224,10 +223,10 @@
       </div>
 
       <div class="meter-card" id="meterCard">
-        <div class="meter-head"><span class="name">Dopamine</span><span class="pct" id="meterPct">0%</span></div>
+        <div class="meter-head"><span class="name">Adrenaline</span><span class="pct" id="meterPct">0%</span></div>
         <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
-        <p class="meter-note" id="meterNote">Fill it to trigger Fever Mode — double points, rainbow snake.</p>
-        <div class="meter-head" style="margin-top:14px"><span class="name">Next level</span><span class="pct" id="levelCount">0 / 5</span></div>
+        <p class="meter-note" id="meterNote">Fill it to trigger Hunt Mode — double points, iridescent scales.</p>
+        <div class="meter-head" style="margin-top:14px"><span class="name">Next habitat</span><span class="pct" id="levelCount">0 / 5</span></div>
         <div class="dots" id="dots" aria-hidden="true">
           <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
         </div>
@@ -236,9 +235,9 @@
       <div class="how">
         <p class="touch"><b>Steer</b> by dragging on the board or with the thumb stick — the snake turns smoothly toward your thumb, in any of 360°.</p>
         <p class="keys"><b>Steer</b> by pointing or dragging with the mouse, with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> (combine two for diagonals), or fine-turn with <kbd>Q</kbd> / <kbd>E</kbd>. <kbd>Space</kbd> pauses.</p>
-        <p><b>Combos:</b> eat again within 4 seconds to raise your multiplier, up to ×5.</p>
-        <p><b>Levels:</b> every 5 orbs — new colours, faster snake, and from level 3, blocks appear. Don't hit the walls, the blocks, or yourself.</p>
-        <p><b>Golden orb:</b> worth 50 and a big dopamine hit — but it disappears fast.</p>
+        <p><b>Combos:</b> catch again within 4 seconds to raise your multiplier, up to ×5.</p>
+        <p><b>Habitats:</b> every 5 mice you shed your skin — new ground, new markings, a faster snake, and from level 3, rocks to avoid. Don't hit the edge, the rocks, or yourself.</p>
+        <p><b>Golden frog:</b> rare and worth 50, with a big adrenaline surge — but it hops away fast.</p>
         <p><b>Comfort:</b> heading moves in tiny 3° steps (120 directions), and a split-second save window lets you steer away from a crash. Want it gentler? Tap <b>Speed</b> for Chill.</p>
       </div>
     </aside>
@@ -251,7 +250,10 @@
   /* 360° steering, digitised: the heading only ever takes values in
      3° steps — 120 possible directions. That reads as smooth analog
      turning to the eye, but every calculation stays small and cheap:
-     one angle, one trail of points, no physics engine. */
+     one angle, one trail of points, no physics engine. The realism
+     is all in the rendering: a tapered, scale-textured body with a
+     travelling undulation, a swallow bulge that works its way down
+     after each meal, and a pre-painted habitat per level. */
   var SIZE = 840, CELL = 40, GRID = 21;
   var ANGLE_STEP = Math.PI / 60;          // 3 degrees
   var HEAD_R = 17;
@@ -260,18 +262,52 @@
   var ctx = canvas.getContext("2d");
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Eight habitats, each with its own ground, vegetation and snake
+     morph — markings modelled on real species: saddle blotches,
+     bands, side spots, a dorsal stripe. */
   var THEMES = [
-    {name:"Mint Fresh",   bg1:"#0e2a20", bg2:"#17452f", snake:"#4ade80", snake2:"#16a34a", food:"#ff5a76", accent:"#22c55e"},
-    {name:"Citrus Pop",   bg1:"#2c2107", bg2:"#4a3608", snake:"#fde047", snake2:"#eab308", food:"#fb923c", accent:"#eab308"},
-    {name:"Berry Blast",  bg1:"#2b1035", bg2:"#471a5c", snake:"#f0abfc", snake2:"#c026d3", food:"#38bdf8", accent:"#d946ef"},
-    {name:"Ocean Rush",   bg1:"#062a36", bg2:"#0a4557", snake:"#67e8f9", snake2:"#0891b2", food:"#facc15", accent:"#06b6d4"},
-    {name:"Sunset Rush",  bg1:"#38151f", bg2:"#5c1f2e", snake:"#fda4af", snake2:"#e11d48", food:"#fbbf24", accent:"#f43f5e"},
-    {name:"Grape Soda",   bg1:"#1e1b4b", bg2:"#312e81", snake:"#c4b5fd", snake2:"#7c3aed", food:"#34d399", accent:"#8b5cf6"},
-    {name:"Golden Hour",  bg1:"#332106", bg2:"#57400a", snake:"#fcd34d", snake2:"#d97706", food:"#f472b6", accent:"#f59e0b"},
-    {name:"Cosmic Neon",  bg1:"#0b1026", bg2:"#1c2450", snake:"#a5b4fc", snake2:"#4f46e5", food:"#4ade80", accent:"#6366f1"}
+    {name:"Temperate Forest", kind:"forest",
+     ground1:"#2c3d24", ground2:"#43582f", patch:"#54683a", veg:"#5d7a3c", veg2:"#7d9a4e",
+     litter:"#6b5636", light:"#f2e3b3", accent:"#5b8c3e",
+     snake:"#7a8446", snakeDark:"#4c5626", snakeLight:"#a8b06a", pattern:"#3f4a20",
+     patternStyle:"saddle", eye:"#c9a13b", rock:"#7d7f72", rockDark:"#55584c", mouse:"#8a7a68"},
+    {name:"Sunlit Meadow", kind:"meadow",
+     ground1:"#4a6428", ground2:"#67843a", patch:"#7d9a4a", veg:"#7fa348", veg2:"#a9bf5e",
+     litter:"#8a7a44", light:"#fff3c4", accent:"#6d9a3a",
+     snake:"#5d8a3c", snakeDark:"#3a5c22", snakeLight:"#93b95e", pattern:"#2f4d1c",
+     patternStyle:"spots", eye:"#8a5a1e", rock:"#8d8a78", rockDark:"#605e4e", mouse:"#96826c"},
+    {name:"Desert Dunes", kind:"desert",
+     ground1:"#b08d57", ground2:"#c9a86f", patch:"#d4ba85", veg:"#9a8a52", veg2:"#b3a068",
+     litter:"#8a6d42", light:"#ffedbe", accent:"#b7792b",
+     snake:"#c2a06b", snakeDark:"#8a6c3c", snakeLight:"#e0c48f", pattern:"#7a5527",
+     patternStyle:"bands", eye:"#5c3d14", rock:"#9a7c58", rockDark:"#6e5638", mouse:"#b09a7c"},
+    {name:"Rainforest Floor", kind:"rainforest",
+     ground1:"#1e3626", ground2:"#2c4d33", patch:"#38603f", veg:"#2f6b3c", veg2:"#4d8f52",
+     litter:"#4d5c33", light:"#d8edb8", accent:"#2f7a44",
+     snake:"#2e7d4f", snakeDark:"#175231", snakeLight:"#5cab7c", pattern:"#123f26",
+     patternStyle:"stripe", eye:"#d8b84a", rock:"#5f6e60", rockDark:"#3e4c40", mouse:"#7d6c5a"},
+    {name:"Riverbank", kind:"river",
+     ground1:"#3d4a42", ground2:"#54655a", patch:"#64766a", veg:"#5d7d5a", veg2:"#84a37c",
+     litter:"#5c5344", light:"#e3ecd8", accent:"#4d7d78",
+     snake:"#5d6e6a", snakeDark:"#37463f", snakeLight:"#8fa39b", pattern:"#2c3a33",
+     patternStyle:"bands", eye:"#b88a3a", rock:"#7a7f7c", rockDark:"#525754", mouse:"#84766a"},
+    {name:"Autumn Woodland", kind:"autumn",
+     ground1:"#4d3820", ground2:"#664a28", patch:"#7a5a30", veg:"#8a6a35", veg2:"#b3833f",
+     litter:"#a85f2b", light:"#f7dfae", accent:"#a85f2b",
+     snake:"#9a6238", snakeDark:"#633c1e", snakeLight:"#c48d57", pattern:"#4d2c12",
+     patternStyle:"saddle", eye:"#7a4214", rock:"#7d7264", rockDark:"#554c3e", mouse:"#8a7460"},
+    {name:"Rocky Highlands", kind:"rocky",
+     ground1:"#4a4c46", ground2:"#5f6158", patch:"#6e7064", veg:"#6b7a52", veg2:"#8a9a68",
+     litter:"#5c584c", light:"#ece8d4", accent:"#7a7d5c",
+     snake:"#7d7a68", snakeDark:"#4f4c3c", snakeLight:"#a8a48c", pattern:"#3c3a2c",
+     patternStyle:"spots", eye:"#a87c2e", rock:"#8a8d84", rockDark:"#5c5f56", mouse:"#8d8272"},
+    {name:"Night Marsh", kind:"marsh",
+     ground1:"#16241f", ground2:"#21362c", patch:"#2c4638", veg:"#33543e", veg2:"#4a7050",
+     litter:"#2c3a2c", light:"#cfe3d4", accent:"#3d7a68",
+     snake:"#3c4a44", snakeDark:"#202c26", snakeLight:"#66766c", pattern:"#c8cdb4",
+     patternStyle:"bands", eye:"#d8c86a", rock:"#4d5a54", rockDark:"#323e38", mouse:"#6e6258"}
   ];
-  var PRAISE = ["Nice!","Juicy!","Smooth!","On a roll!","On fire!","Unstoppable!","Legendary!"];
-  // Speeds in board pixels per second.
+  var PRAISE = ["Clean strike!","Swallowed whole!","Smooth hunter!","On the scent!","Apex!","Relentless!","Legendary hunter!"];
   var SPEEDS = [
     {name:"Chill",  base:168, step:7,  max:252},
     {name:"Normal", base:208, step:9,  max:332},
@@ -280,7 +316,7 @@
 
   var state = "idle"; // idle | playing | paused | celebrating | over
   var head, trail, trailLen, snakeLength;
-  var heading, headingRaw, targetAngle;   // heading is snapped to ANGLE_STEP
+  var heading, headingRaw, targetAngle;
   var food, golden, goldenUntil, blocks;
   var score, best = 0, level, foodsInLevel, totalFoods, combo, maxCombo, lastEatAt;
   var dopamine, feverUntil, lastFrame, shake, celebrateUntil;
@@ -289,7 +325,14 @@
   var speedIdx = 1;
   var particles = [], floaters = [];
   var soundOn = true, audioCtx = null;
-  var boardDrag = null;   // {id, ox, oy, dx, dy} floating stick on the board
+  var boardDrag = null;
+  /* Realism state: distance travelled drives the undulation wave and
+     the swallow bulge; currentSpeed eases toward the target speed so
+     the snake accelerates, slows into tight turns, and lunges. */
+  var distanceTravelled = 0, currentSpeed = 0;
+  var swallow = [];            // {dist, size, size0} bulges moving down the body
+  var shedTrail = null, shedUntil = 0;   // the skin left behind on level-up
+  var ambientAt = 0;
 
   var el = {};
   ["score","best","level","combo","comboStat","meterCard","meterFill","meterPct","meterNote",
@@ -306,7 +349,6 @@
     var s = SPEEDS[speedIdx];
     return Math.min(s.max, s.base + (level - 1) * s.step);
   }
-  // Turn rate scales with speed so the turning circle stays ~50px radius.
   function turnRate(){ return Math.max(3.2, speed() / 50); }
   function wrapAngle(a){
     while(a > Math.PI) a -= Math.PI * 2;
@@ -314,8 +356,20 @@
     return a;
   }
   function quantize(a){ return Math.round(a / ANGLE_STEP) * ANGLE_STEP; }
+  // Deterministic RNG so a habitat looks identical every frame and
+  // every visit — the background is painted once and cached.
+  function seeded(seed){
+    var s = seed >>> 0;
+    return function(){
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
 
-  /* ---------- audio ---------- */
+  /* ---------- audio: rustles, gulps, birdsong, a hiss ---------- */
   function ensureAudio(){
     if(!audioCtx){
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -334,11 +388,36 @@
     o.connect(g); g.connect(audioCtx.destination);
     o.start(t); o.stop(t + dur + 0.02);
   }
-  function sndEat(){ var base = 440 + Math.min(combo, 12) * 45; tone(base, .14, "sine", .16); tone(base * 1.5, .18, "sine", .12, .05); }
-  function sndGolden(){ [880,1174,1568,2093].forEach(function(f,i){ tone(f,.22,"triangle",.15,i*.06); }); }
-  function sndLevel(){ [523,659,784,1046,1318].forEach(function(f,i){ tone(f,.3,"triangle",.16,i*.09); }); }
-  function sndFever(){ tone(300,.55,"sawtooth",.07,0,1400); [784,988,1175,1568].forEach(function(f,i){ tone(f,.25,"square",.05,.12+i*.08); }); }
-  function sndDie(){ tone(420,.6,"sawtooth",.1,0,90); }
+  var noiseBuf = null;
+  function noise(dur, vol, filterType, freq, delay){
+    if(!soundOn || !audioCtx) return;
+    if(!noiseBuf){
+      noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for(var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    var t = audioCtx.currentTime + (delay || 0);
+    var src = audioCtx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    var f = audioCtx.createBiquadFilter(); f.type = filterType; f.frequency.value = freq;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  function sndEat(){ noise(.28, .10, "bandpass", 900); tone(300, .22, "sine", .13, .04, 85); }
+  function sndGolden(){ tone(150, .3, "triangle", .16, 0, 95); tone(150, .34, "triangle", .14, .32, 90); noise(.3, .06, "bandpass", 600, .1); }
+  function sndLevel(){
+    noise(.5, .07, "bandpass", 1400);
+    for(var i = 0; i < 3; i++){
+      var f = 2200 + Math.random() * 1400;
+      tone(f, .14, "sine", .045, .15 + i * .22, f * 1.35);
+      tone(f * 1.2, .1, "sine", .035, .28 + i * .22, f * .9);
+    }
+  }
+  function sndFever(){ tone(58, .16, "sine", .22); tone(52, .2, "sine", .18, .2); tone(58, .16, "sine", .2, .55); noise(.6, .08, "bandpass", 1100, .1); }
+  function sndDie(){ noise(.7, .14, "highpass", 3200); tone(90, .5, "sine", .16, .05, 45); }
 
   /* ---------- placement ---------- */
   function distToBlocks(x, y){
@@ -354,21 +433,21 @@
   }
   function emptyPoint(minHeadDist){
     for(var tries = 0; tries < 140; tries++){
-      var x = 52 + Math.random() * (SIZE - 104);
-      var y = 52 + Math.random() * (SIZE - 104);
+      var x = 56 + Math.random() * (SIZE - 112);
+      var y = 56 + Math.random() * (SIZE - 112);
       var dh = Math.hypot(x - head.x, y - head.y);
       if(dh < minHeadDist) continue;
-      if(distToBlocks(x, y) < 56) continue;
-      if(food && Math.hypot(x - food.x, y - food.y) < 76) continue;
-      if(golden && Math.hypot(x - golden.x, y - golden.y) < 76) continue;
+      if(distToBlocks(x, y) < 58) continue;
+      if(food && Math.hypot(x - food.x, y - food.y) < 80) continue;
+      if(golden && Math.hypot(x - golden.x, y - golden.y) < 80) continue;
       var clear = true;
       for(var i = 0; i < trail.length; i += 3){
         var dx = x - trail[i].x, dy = y - trail[i].y;
-        if(dx * dx + dy * dy < 48 * 48){ clear = false; break; }
+        if(dx * dx + dy * dy < 50 * 50){ clear = false; break; }
       }
-      if(clear) return {x:x, y:y};
+      if(clear) return {x:x, y:y, angle:Math.random() * Math.PI * 2, seed:Math.random() * 1000};
     }
-    return {x:SIZE / 2, y:SIZE / 4};
+    return {x:SIZE / 2, y:SIZE / 4, angle:0, seed:1};
   }
   function placeBlocks(){
     blocks = [];
@@ -376,7 +455,8 @@
     for(var n = 0; n < count; n++){
       for(var tries = 0; tries < 80; tries++){
         var c = {x: 1 + Math.floor(Math.random() * (GRID - 2)),
-                 y: 1 + Math.floor(Math.random() * (GRID - 2))};
+                 y: 1 + Math.floor(Math.random() * (GRID - 2)),
+                 seed: Math.floor(Math.random() * 100000)};
         var cx = (c.x + .5) * CELL, cy = (c.y + .5) * CELL;
         if(Math.hypot(cx - head.x, cy - head.y) < 200) continue;
         if(food && Math.hypot(cx - food.x, cy - food.y) < 96) continue;
@@ -404,17 +484,17 @@
     dopamine = 0; feverUntil = 0; golden = null; goldenUntil = 0;
     shake = 0; graceUntil = 0; graceCooldownUntil = 0; boardDrag = null;
     particles = []; floaters = []; blocks = []; food = null;
-    food = emptyPoint(180);
+    distanceTravelled = 0; currentSpeed = 0;
+    swallow = []; shedTrail = null; shedUntil = 0;
+    food = emptyPoint(190);
     applyTheme(); updateHud();
   }
   function applyTheme(){
     document.documentElement.style.setProperty("--accent", theme().accent);
-    document.documentElement.style.setProperty("--accent2", theme().food);
+    document.documentElement.style.setProperty("--accent2", "#b7792b");
   }
 
   /* ---------- HUD ---------- */
-  // Cached writes only: this runs every frame, and touching the DOM
-  // unconditionally was costing frame time on phones.
   var hudCache = {};
   function setText(id, val){
     val = String(val);
@@ -438,36 +518,39 @@
       el.meterFill.style.transform = "scaleX(" + (pct / 100) + ")";
     }
     var fever = feverActive();
-    setText("meterPct", fever ? "FEVER!" : pct + "%");
+    setText("meterPct", fever ? "HUNT MODE!" : pct + "%");
     if(hudCache.fever !== fever){ hudCache.fever = fever; el.meterCard.classList.toggle("fever", fever); }
     setText("meterNote", fever
-      ? "Fever Mode — double points! Keep eating!"
-      : "Fill it to trigger Fever Mode — double points, rainbow snake.");
+      ? "Hunt Mode — double points. Strike while it lasts!"
+      : "Fill it to trigger Hunt Mode — double points, iridescent scales.");
   }
 
-  /* ---------- effects (capped, so effects never tax the hardware) ---------- */
-  function burst(cx, cy, color, n, spd){
+  /* ---------- effects: dust, leaves, pollen — capped ---------- */
+  function burst(cx, cy, color, n, spd, type){
     if(reduced) n = Math.min(n, 8);
     n = Math.min(n, Math.max(0, 220 - particles.length));
     for(var i = 0; i < n; i++){
-      var a = Math.random() * Math.PI * 2, v = (0.4 + Math.random()) * (spd || 260);
-      particles.push({x:cx, y:cy, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 60,
-        life:0, ttl:.5 + Math.random()*.6, size:3 + Math.random()*6, color:color});
+      var a = Math.random() * Math.PI * 2, v = (0.3 + Math.random()) * (spd || 200);
+      particles.push({x:cx, y:cy, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 40,
+        life:0, ttl:.6 + Math.random()*.9, size:2.5 + Math.random()*5.5, color:color,
+        type:type || "dust", rot:Math.random()*6.28, spin:(Math.random()-.5)*7});
     }
   }
-  function confetti(){
-    var colors = ["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa","#fb923c"];
-    var n = Math.min(reduced ? 14 : 90, Math.max(0, 220 - particles.length));
+  function leafFall(){
+    var th = theme();
+    var colors = [th.veg, th.veg2, th.litter, th.patch];
+    var n = Math.min(reduced ? 10 : 55, Math.max(0, 220 - particles.length));
     for(var i = 0; i < n; i++){
-      particles.push({x:Math.random()*SIZE, y:-10 - Math.random()*120,
-        vx:(Math.random()-.5)*90, vy:120 + Math.random()*220,
-        life:0, ttl:1.6 + Math.random(), size:4 + Math.random()*6,
-        color:colors[i % colors.length], confetti:true, rot:Math.random()*6.28});
+      particles.push({x:Math.random()*SIZE, y:-14 - Math.random()*160,
+        vx:(Math.random()-.5)*70, vy:55 + Math.random()*95,
+        life:0, ttl:2.4 + Math.random()*1.6, size:5 + Math.random()*7,
+        color:colors[i % colors.length], type:"leaf",
+        rot:Math.random()*6.28, spin:(Math.random()-.5)*5, sway:Math.random()*6.28});
     }
   }
   function floater(cx, cy, text, color, big){
     if(floaters.length > 7) floaters.shift();
-    floaters.push({x:cx, y:cy, text:text, color:color, life:0, ttl:1.05, big:!!big});
+    floaters.push({x:cx, y:cy, text:text, color:color, life:0, ttl:1.1, big:!!big});
   }
 
   /* ---------- game flow ---------- */
@@ -480,14 +563,15 @@
       if(lastEatAt) lastEatAt += shift;
       startDelayUntil += shift;
       graceCooldownUntil += shift;
+      if(shedUntil) shedUntil += shift;
       if(graceRemaining > 0){ graceUntil = now() + graceRemaining; graceRemaining = 0; }
       state = "playing";
       el.overlay.classList.add("hidden"); el.playBtn.textContent = "⏸ Pause"; return;
     }
     reset();
     state = "playing";
-    // A beat to get oriented; steering during it pre-turns the snake.
     startDelayUntil = now() + 380;
+    currentSpeed = speed() * 0.3;   // ease in from rest, like a real animal
     el.overlay.classList.add("hidden");
     el.playBtn.textContent = "⏸ Pause";
   }
@@ -498,9 +582,9 @@
     graceRemaining = graceUntil ? Math.max(0, graceUntil - pausedAt) : 0;
     graceUntil = 0;
     boardDrag = null;
-    el.overlayTitle.textContent = "Paused";
-    el.overlayText.textContent = "Take a breath. The orbs aren't going anywhere.";
-    el.overlayBtn.textContent = "Keep playing";
+    el.overlayTitle.textContent = "Resting";
+    el.overlayText.textContent = "Coiled and waiting. The mice aren't going anywhere.";
+    el.overlayBtn.textContent = "Keep hunting";
     el.overlay.classList.remove("hidden");
     el.playBtn.textContent = "▶ Play";
   }
@@ -508,30 +592,34 @@
     state = "over";
     graceUntil = 0; boardDrag = null;
     sndDie();
-    shake = reduced ? 0 : 14;
-    burst(head.x, head.y, theme().snake, 40, 320);
+    shake = reduced ? 0 : 11;
+    burst(head.x, head.y, theme().litter, 30, 240, "dust");
+    burst(head.x, head.y, theme().veg2, 14, 180, "leaf");
     if(score > best) best = score;
-    el.overlayTitle.textContent = "Game over";
-    el.overlayText.textContent = "Score " + score + " · Level " + level + " (" + theme().name + ") · Best combo chain " + maxCombo + " · " + totalFoods + " orbs eaten." +
+    el.overlayTitle.textContent = "The hunt ends";
+    el.overlayText.textContent = "Score " + score + " · Level " + level + " (" + theme().name + ") · Best combo chain " + maxCombo + " · " + totalFoods + " mice caught." +
       (score >= best && score > 0 ? " That's a new best!" : "");
-    el.overlayBtn.textContent = "Play again";
-    setTimeout(function(){ if(state === "over") el.overlay.classList.remove("hidden"); }, 650);
+    el.overlayBtn.textContent = "Hunt again";
+    setTimeout(function(){ if(state === "over") el.overlay.classList.remove("hidden"); }, 700);
     el.playBtn.textContent = "▶ Play";
     updateHud();
   }
   function levelUp(){
+    // Leave the old skin behind, ghost-pale, where the snake lay.
+    shedTrail = [];
+    for(var i = 0; i < trail.length; i += 2) shedTrail.push({x:trail[i].x, y:trail[i].y});
+    shedUntil = now() + 5200;
     level++; foodsInLevel = 0;
     applyTheme(); placeBlocks();
-    // keep orbs reachable after blocks spawn
-    if(food && distToBlocks(food.x, food.y) < 56) food = emptyPoint(120);
-    if(golden && distToBlocks(golden.x, golden.y) < 56) golden = emptyPoint(120);
-    confetti(); sndLevel();
-    el.bannerLvl.textContent = "Level " + level + "!";
+    if(food && distToBlocks(food.x, food.y) < 58) food = emptyPoint(120);
+    if(golden && distToBlocks(golden.x, golden.y) < 58) golden = emptyPoint(120);
+    leafFall(); sndLevel();
+    el.bannerLvl.textContent = "Level " + level;
     el.bannerTheme.textContent = theme().name;
     el.banner.classList.add("show");
     state = "celebrating";
-    celebrateUntil = now() + 750;
-    setTimeout(function(){ el.banner.classList.remove("show"); }, 700);
+    celebrateUntil = now() + 850;
+    setTimeout(function(){ el.banner.classList.remove("show"); }, 800);
     dopamine = Math.min(100, dopamine + 20);
     checkFever();
     updateHud();
@@ -539,8 +627,9 @@
   function checkFever(){
     if(dopamine >= 100 && !feverActive()){
       feverUntil = now() + 8000;
-      sndFever(); confetti();
-      floater(SIZE/2, SIZE/2 - 60, "FEVER MODE!", "#facc15", true);
+      sndFever();
+      burst(head.x, head.y, "#e9d99a", 26, 190, "pollen");
+      floater(SIZE/2, SIZE/2 - 70, "HUNT MODE!", "#e9d99a", true);
     }
   }
   function eat(pt, isGolden){
@@ -552,10 +641,13 @@
     score += pts;
     if(score > best) best = score;
     snakeLength += GROW_PER_ORB;
-    burst(pt.x, pt.y, isGolden ? "#facc15" : theme().food, isGolden ? 42 : 24, isGolden ? 340 : 260);
-    floater(pt.x, pt.y - 14, "+" + pts, isGolden ? "#facc15" : "#ffffff", isGolden || pts >= 40);
+    // The meal becomes a bulge that travels down the body.
+    swallow.push({dist: 26, size: isGolden ? 8.5 : 6.5, size0: isGolden ? 8.5 : 6.5});
+    burst(pt.x, pt.y, theme().litter, isGolden ? 26 : 16, 200, "dust");
+    burst(pt.x, pt.y, theme().veg2, 8, 150, "leaf");
+    floater(pt.x, pt.y - 20, "+" + pts, isGolden ? "#e9d99a" : "#f7f9ef", isGolden || pts >= 40);
     if(combo >= 3 && combo % 3 === 0){
-      floater(SIZE/2, 90, PRAISE[Math.min(PRAISE.length - 1, Math.floor(combo/3) - 1)] + "  ×" + multiplier(), theme().food, true);
+      floater(SIZE/2, 92, PRAISE[Math.min(PRAISE.length - 1, Math.floor(combo/3) - 1)] + "  ×" + multiplier(), "#f2e3b3", true);
     }
     dopamine = Math.min(100, dopamine + (isGolden ? 38 : 17));
     if(isGolden){ sndGolden(); golden = null; }
@@ -564,9 +656,9 @@
       totalFoods++; foodsInLevel++;
       food = emptyPoint(0);
       if(!golden && totalFoods % 6 === 0){
-        golden = emptyPoint(140);
+        golden = emptyPoint(150);
         goldenUntil = t + 6000;
-        floater(golden.x, golden.y - 26, "Golden!", "#facc15", false);
+        floater(golden.x, golden.y - 32, "Golden frog!", "#e9d99a", false);
       }
     }
     checkFever();
@@ -575,7 +667,6 @@
   }
 
   /* ---------- movement ---------- */
-  // The single steering entry point for touch, mouse, and keys.
   function setTargetAngle(a, resume){
     if(state === "paused" && resume) start();
     if(state !== "playing" && state !== "celebrating") return;
@@ -587,16 +678,13 @@
     if(delta > maxTurn) delta = maxTurn;
     else if(delta < -maxTurn) delta = -maxTurn;
     headingRaw = wrapAngle(headingRaw + delta);
-    heading = quantize(headingRaw);   // the digitised 3° step
+    heading = quantize(headingRaw);
   }
   function collides(x, y){
     var m = HEAD_R - 2;
     if(x < m || y < m || x > SIZE - m || y > SIZE - m) return true;
     if(blocks.length && distToBlocks(x, y) < HEAD_R - 3) return true;
-    if(snakeLength < 170) return false;   // too short to reach itself
-    // Walk the trail; ignore the part near the head (the neck), check
-    // the rest. Squared distances, every other point — a few hundred
-    // cheap checks per frame at most.
+    if(snakeLength < 170) return false;
     var acc = Math.hypot(x - trail[0].x, y - trail[0].y);
     var px = trail[0].x, py = trail[0].y;
     for(var i = 1; i < trail.length; i++){
@@ -611,9 +699,25 @@
     }
     return false;
   }
+  // How open the jaws are: a snake gapes as it closes on prey.
+  function mouthOpen(){
+    if(state !== "playing") return 0;
+    var target = null, bestD = 120;
+    if(food){ var d1 = Math.hypot(food.x - head.x, food.y - head.y); if(d1 < bestD){ bestD = d1; target = food; } }
+    if(golden){ var d2 = Math.hypot(golden.x - head.x, golden.y - head.y); if(d2 < bestD){ bestD = d2; target = golden; } }
+    if(!target) return 0;
+    var align = Math.cos(wrapAngle(Math.atan2(target.y - head.y, target.x - head.x) - heading));
+    if(align < 0.55) return 0;
+    return Math.max(0, Math.min(1, (120 - bestD) / 75)) * align;
+  }
   function move(dt){
-    // Sub-step so a slow frame can't tunnel through a block or the body.
-    var dist = speed() * dt;
+    /* Natural speed: ease toward the target, slow a little into a
+       tight turn, and lunge the last stretch toward prey. */
+    var turnDelta = Math.abs(wrapAngle(targetAngle - headingRaw));
+    var desired = speed() * (1 - Math.min(0.2, turnDelta * 0.11));
+    if(mouthOpen() > 0.35) desired *= 1.14;
+    currentSpeed += (desired - currentSpeed) * (1 - Math.exp(-dt * 3.2));
+    var dist = currentSpeed * dt;
     var steps = Math.max(1, Math.ceil(dist / 5));
     var stepDist = dist / steps, stepDt = dt / steps;
     for(var s = 0; s < steps; s++){
@@ -622,15 +726,15 @@
       var ny = head.y + Math.sin(heading) * stepDist;
       if(collides(nx, ny)){
         if(now() >= graceCooldownUntil){
-          // Last-second save: freeze briefly while the heading swings
-          // toward wherever the player is now steering.
           graceUntil = now() + 120;
+          noise(.18, .07, "highpass", 3400);   // a warning hiss
         } else {
           gameOver();
         }
         return;
       }
       head.x = nx; head.y = ny;
+      distanceTravelled += stepDist;
       trail.unshift({x:nx, y:ny});
       trailLen += stepDist;
       while(trail.length > 2 && trailLen > snakeLength){
@@ -638,17 +742,22 @@
         var prev = trail[trail.length - 1];
         trailLen -= Math.hypot(last.x - prev.x, last.y - prev.y);
       }
-      if(golden && Math.hypot(nx - golden.x, ny - golden.y) < 36){
+      for(var w = swallow.length - 1; w >= 0; w--){
+        swallow[w].dist += stepDist;
+        swallow[w].size = swallow[w].size0 * Math.max(0, 1 - swallow[w].dist / (snakeLength + 60));
+        if(swallow[w].dist > snakeLength + 40) swallow.splice(w, 1);
+      }
+      if(golden && Math.hypot(nx - golden.x, ny - golden.y) < 38){
         eat(golden, true);
         if(state !== "playing") return;
-      } else if(food && Math.hypot(nx - food.x, ny - food.y) < 34){
+      } else if(food && Math.hypot(nx - food.x, ny - food.y) < 36){
         eat(food, false);
-        if(state !== "playing") return;   // level-up celebration
+        if(state !== "playing") return;
       }
     }
   }
 
-  /* ---------- drawing ---------- */
+  /* ---------- drawing: the habitat (painted once, then blitted) ---------- */
   function roundRect(x, y, w, h, r){
     ctx.beginPath();
     ctx.moveTo(x+r, y);
@@ -656,46 +765,241 @@
     ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r);
     ctx.closePath();
   }
-  function drawOrb(pt, color, pulse, goldenOrb){
-    var r = CELL * 0.34 * pulse;
-    // Translucent halo circles instead of a fresh gradient every frame.
-    ctx.globalAlpha = .16; ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 2.1, 0, 6.29); ctx.fill();
-    ctx.globalAlpha = .20;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 1.45, 0, 6.29); ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, 6.29); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,.85)";
-    ctx.beginPath(); ctx.arc(pt.x - r*.35, pt.y - r*.4, r*.28, 0, 6.29); ctx.fill();
-    if(goldenOrb){
-      ctx.strokeStyle = "#fff7cc"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, r + 5 + Math.sin(now()/140)*2, 0, 6.29); ctx.stroke();
-    }
+  function ellipseOn(g, x, y, rx, ry, rot){
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, rot || 0, 0, 6.29);
+    g.fill();
   }
-  // The background only changes with the level theme, so it is painted
-  // once and blitted — repainting it every frame cost real frame time.
-  var bgCache = null, bgThemeIdx = -1;
-  function backgroundCanvas(){
-    var idx = (level - 1) % THEMES.length;
-    if(bgCache && bgThemeIdx === idx) return bgCache;
+  var bgCache = null, fgCache = null, cacheThemeIdx = -1;
+  function paintHabitat(idx){
     var th = THEMES[idx];
-    bgCache = document.createElement("canvas");
-    bgCache.width = SIZE; bgCache.height = SIZE;
-    var b = bgCache.getContext("2d");
-    var g = b.createLinearGradient(0, 0, SIZE, SIZE);
-    g.addColorStop(0, th.bg2); g.addColorStop(1, th.bg1);
+    var rnd = seeded(1234 + idx * 777);
+    var kind = th.kind;
+    var grassN = kind === "desert" ? 26 : kind === "rocky" ? 55 : kind === "meadow" ? 210 : 140;
+    var leafN  = kind === "autumn" ? 190 : kind === "desert" ? 14 : kind === "meadow" ? 40 : 110;
+    var pebbleN = kind === "rocky" ? 130 : kind === "river" ? 90 : kind === "desert" ? 70 : 45;
+
+    var bg = document.createElement("canvas");
+    bg.width = SIZE; bg.height = SIZE;
+    var b = bg.getContext("2d");
+    var g = b.createLinearGradient(0, 0, SIZE * .7, SIZE);
+    g.addColorStop(0, th.ground2); g.addColorStop(1, th.ground1);
     b.fillStyle = g; b.fillRect(0, 0, SIZE, SIZE);
-    b.fillStyle = "rgba(255,255,255,.06)";
-    for(var y = 0; y < GRID; y++) for(var x = 0; x < GRID; x++){
+
+    // broad tonal patches — worn earth, moss, damp ground
+    for(var i = 0; i < 30; i++){
+      b.globalAlpha = .10 + rnd() * .16;
+      b.fillStyle = rnd() < .6 ? th.patch : th.ground1;
+      ellipseOn(b, rnd()*SIZE, rnd()*SIZE, 60 + rnd()*190, 40 + rnd()*120, rnd()*3.14);
+    }
+    b.globalAlpha = 1;
+
+    if(kind === "desert"){
+      // wind ripples in the sand
+      b.strokeStyle = "rgba(90,64,32,.20)"; b.lineWidth = 2.4;
+      for(var r = 0; r < 46; r++){
+        var ry = rnd()*SIZE, rx = rnd()*SIZE, len = 70 + rnd()*160;
+        b.beginPath();
+        b.moveTo(rx, ry);
+        b.quadraticCurveTo(rx + len/2, ry - 9 - rnd()*10, rx + len, ry);
+        b.stroke();
+        b.strokeStyle = "rgba(255,240,200,.16)";
+        b.beginPath();
+        b.moveTo(rx, ry + 4);
+        b.quadraticCurveTo(rx + len/2, ry - 5 - rnd()*10, rx + len, ry + 4);
+        b.stroke();
+        b.strokeStyle = "rgba(90,64,32,.20)";
+      }
+    }
+    if(kind === "river" || kind === "marsh"){
+      // wet sheen and still-water glints
+      for(var w = 0; w < 16; w++){
+        b.globalAlpha = .12 + rnd() * .14;
+        b.fillStyle = kind === "marsh" ? "#0e1c22" : "#33443e";
+        ellipseOn(b, rnd()*SIZE, rnd()*SIZE, 50 + rnd()*130, 22 + rnd()*55, rnd()*3.14);
+      }
+      b.globalAlpha = 1;
+      b.strokeStyle = "rgba(220,238,230,.20)"; b.lineWidth = 2;
+      for(var s2 = 0; s2 < 34; s2++){
+        var sx = rnd()*SIZE, sy = rnd()*SIZE, sl = 14 + rnd()*46;
+        b.beginPath(); b.moveTo(sx, sy); b.lineTo(sx + sl, sy + (rnd()-.5)*5); b.stroke();
+      }
+    }
+    if(kind === "rocky"){
+      // fractured stone slabs
+      b.strokeStyle = "rgba(30,32,28,.35)"; b.lineWidth = 2;
+      for(var c = 0; c < 26; c++){
+        var cx = rnd()*SIZE, cy = rnd()*SIZE;
+        b.beginPath(); b.moveTo(cx, cy);
+        for(var seg = 0; seg < 4; seg++){ cx += (rnd()-.5)*150; cy += (rnd()-.5)*150; b.lineTo(cx, cy); }
+        b.stroke();
+      }
+    }
+
+    // soil grain
+    for(var d = 0; d < 1100; d++){
+      b.globalAlpha = .05 + rnd() * .16;
+      b.fillStyle = rnd() < .5 ? "#000000" : th.litter;
       b.beginPath();
-      b.arc((x + .5) * CELL, (y + .5) * CELL, 2.4, 0, 6.29);
+      b.arc(rnd()*SIZE, rnd()*SIZE, .8 + rnd()*2.1, 0, 6.29);
       b.fill();
     }
-    bgThemeIdx = idx;
-    return bgCache;
+    b.globalAlpha = 1;
+
+    // pebbles with a lit top edge
+    for(var p = 0; p < pebbleN; p++){
+      var px = rnd()*SIZE, py = rnd()*SIZE, pr = 3 + rnd()*8;
+      b.fillStyle = "rgba(0,0,0,.28)";
+      ellipseOn(b, px + 1.5, py + 2.5, pr, pr*.72, rnd());
+      b.fillStyle = th.rock;
+      ellipseOn(b, px, py, pr, pr*.72, rnd());
+      b.fillStyle = "rgba(255,255,255,.28)";
+      ellipseOn(b, px - pr*.3, py - pr*.32, pr*.45, pr*.26, 0);
+    }
+
+    // fallen leaves, each with a centre vein
+    var leafColors = [th.litter, th.veg2, th.patch, th.veg];
+    if(kind === "autumn") leafColors = ["#a85f2b", "#c47b33", "#8a4a22", "#b3833f", "#7a5a30"];
+    for(var l = 0; l < leafN; l++){
+      var lx = rnd()*SIZE, ly = rnd()*SIZE, lr = 6 + rnd()*11, la = rnd()*6.28;
+      b.save(); b.translate(lx, ly); b.rotate(la);
+      b.globalAlpha = .5 + rnd() * .45;
+      b.fillStyle = leafColors[Math.floor(rnd()*leafColors.length)];
+      b.beginPath();
+      b.moveTo(-lr, 0);
+      b.quadraticCurveTo(0, -lr*.62, lr, 0);
+      b.quadraticCurveTo(0, lr*.62, -lr, 0);
+      b.fill();
+      b.globalAlpha = .35; b.strokeStyle = "rgba(0,0,0,.5)"; b.lineWidth = 1;
+      b.beginPath(); b.moveTo(-lr, 0); b.lineTo(lr, 0); b.stroke();
+      b.restore();
+    }
+    b.globalAlpha = 1;
+
+    // twigs
+    b.lineCap = "round";
+    for(var t2 = 0; t2 < 22; t2++){
+      var tx = rnd()*SIZE, ty = rnd()*SIZE, ta = rnd()*6.28, tl = 26 + rnd()*60;
+      b.strokeStyle = "rgba(52,38,22,.55)"; b.lineWidth = 2.6;
+      b.beginPath(); b.moveTo(tx, ty);
+      b.lineTo(tx + Math.cos(ta)*tl, ty + Math.sin(ta)*tl); b.stroke();
+      b.lineWidth = 1.6;
+      b.beginPath();
+      b.moveTo(tx + Math.cos(ta)*tl*.55, ty + Math.sin(ta)*tl*.55);
+      b.lineTo(tx + Math.cos(ta+.7)*tl*.8, ty + Math.sin(ta+.7)*tl*.8); b.stroke();
+    }
+
+    // grass tufts
+    for(var gt = 0; gt < grassN; gt++){
+      var gx = rnd()*SIZE, gy = rnd()*SIZE;
+      var blades = 5 + Math.floor(rnd()*5);
+      for(var bl = 0; bl < blades; bl++){
+        var lean = (rnd()-.5) * 22, bh = 13 + rnd()*24;
+        b.strokeStyle = rnd() < .5 ? th.veg : th.veg2;
+        b.globalAlpha = .55 + rnd() * .45;
+        b.lineWidth = 2 + rnd()*1.4;
+        b.beginPath();
+        b.moveTo(gx + (rnd()-.5)*10, gy);
+        b.quadraticCurveTo(gx + lean*.4, gy - bh*.6, gx + lean, gy - bh);
+        b.stroke();
+      }
+    }
+    b.globalAlpha = 1;
+
+    // dappled light through a canopy (moonlight in the marsh)
+    for(var dl = 0; dl < 13; dl++){
+      var dx2 = rnd()*SIZE, dy2 = rnd()*SIZE, dr = 70 + rnd()*170;
+      var rg = b.createRadialGradient(dx2, dy2, 0, dx2, dy2, dr);
+      rg.addColorStop(0, th.light);
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      b.globalAlpha = kind === "marsh" ? .07 : .13;
+      b.fillStyle = rg;
+      b.beginPath(); b.arc(dx2, dy2, dr, 0, 6.29); b.fill();
+    }
+    b.globalAlpha = 1;
+
+    // vignette — the edge of the clearing falls into shade
+    var vg = b.createRadialGradient(SIZE/2, SIZE/2, SIZE*.34, SIZE/2, SIZE/2, SIZE*.74);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, "rgba(0,0,0,.42)");
+    b.fillStyle = vg; b.fillRect(0, 0, SIZE, SIZE);
+
+    /* Foreground: grass and leaves around the rim, drawn over the
+       snake so it slips *through* the habitat, not on top of it. */
+    var fg = document.createElement("canvas");
+    fg.width = SIZE; fg.height = SIZE;
+    var f = fg.getContext("2d");
+    var frnd = seeded(987 + idx * 331);
+    function rimBlade(x, y, ang){
+      var len = 34 + frnd()*64;
+      var bend = (frnd()-.5) * .8;
+      f.strokeStyle = frnd() < .5 ? th.veg : th.veg2;
+      f.globalAlpha = .5 + frnd() * .4;
+      f.lineWidth = 3 + frnd()*3;
+      f.lineCap = "round";
+      f.beginPath();
+      f.moveTo(x, y);
+      f.quadraticCurveTo(
+        x + Math.cos(ang + bend*.4)*len*.55, y + Math.sin(ang + bend*.4)*len*.55,
+        x + Math.cos(ang + bend)*len, y + Math.sin(ang + bend)*len);
+      f.stroke();
+    }
+    var rimN = kind === "desert" ? 40 : 120;
+    for(var rb = 0; rb < rimN; rb++){
+      var side = Math.floor(frnd()*4), along = frnd()*SIZE;
+      if(side === 0) rimBlade(along, -6, Math.PI/2);
+      else if(side === 1) rimBlade(along, SIZE+6, -Math.PI/2);
+      else if(side === 2) rimBlade(-6, along, 0);
+      else rimBlade(SIZE+6, along, Math.PI);
+    }
+    // a few large soft leaves in the corners
+    for(var cl = 0; cl < 10; cl++){
+      var cornerX = frnd() < .5 ? frnd()*130 : SIZE - frnd()*130;
+      var cornerY = frnd() < .5 ? frnd()*130 : SIZE - frnd()*130;
+      var clr = 26 + frnd()*40;
+      f.save(); f.translate(cornerX, cornerY); f.rotate(frnd()*6.28);
+      f.globalAlpha = .32 + frnd() * .25;
+      f.fillStyle = frnd() < .5 ? th.veg : th.litter;
+      f.beginPath();
+      f.moveTo(-clr, 0);
+      f.quadraticCurveTo(0, -clr*.6, clr, 0);
+      f.quadraticCurveTo(0, clr*.6, -clr, 0);
+      f.fill();
+      f.restore();
+    }
+    f.globalAlpha = 1;
+
+    bgCache = bg; fgCache = fg; cacheThemeIdx = idx;
   }
-  // Match the backing store to the displayed size (capped at 2x) instead
-  // of always painting 840x840 and letting the browser shrink it.
+  function habitat(){
+    var idx = (level - 1) % THEMES.length;
+    if(cacheThemeIdx !== idx) paintHabitat(idx);
+    return idx;
+  }
+
+  /* A tile of overlapping scales, filled inside the body silhouette. */
+  var scalePattern = null, scalePatternIdx = -1;
+  function getScalePattern(idx){
+    if(scalePattern && scalePatternIdx === idx) return scalePattern;
+    var th = THEMES[idx];
+    var tile = document.createElement("canvas");
+    tile.width = 44; tile.height = 38;
+    var g = tile.getContext("2d");
+    for(var row = -1; row < 4; row++){
+      for(var col = -1; col < 4; col++){
+        var x = col * 15 + (row % 2 ? 7.5 : 0), y = row * 11;
+        g.strokeStyle = th.snakeDark; g.globalAlpha = .55; g.lineWidth = 1.6;
+        g.beginPath(); g.arc(x, y, 8.5, 0.15*Math.PI, 0.85*Math.PI); g.stroke();
+        g.strokeStyle = th.snakeLight; g.globalAlpha = .5; g.lineWidth = 1.2;
+        g.beginPath(); g.arc(x, y - 1.6, 8.5, 0.2*Math.PI, 0.8*Math.PI); g.stroke();
+      }
+    }
+    g.globalAlpha = 1;
+    scalePattern = ctx.createPattern(tile, "repeat");
+    scalePatternIdx = idx;
+    return scalePattern;
+  }
+
   function fitCanvas(){
     var w = canvas.clientWidth;
     if(!w) return;
@@ -703,31 +1007,565 @@
     var px = Math.min(960, Math.max(280, Math.round(w * dpr)));
     if(canvas.width !== px){ canvas.width = px; canvas.height = px; }
   }
-  // Sample the trail every ~11px into a reused pool of points.
+
+  /* Sample the trail into a reused pool, then give each point a
+     radius (neck → thick mid-body → tapering tail, plus any swallow
+     bulge) and a lateral undulation offset: the wave that makes a
+     snake a snake. Amplitude is zero at the head and grows along
+     the body; the phase travels backward as the snake advances. */
   var samplePool = [], sampleCount = 0;
-  function sampleBody(){
+  function sampleBody(t){
     sampleCount = 0;
-    function emit(x, y){
+    function emit(x, y, dist){
       var p = samplePool[sampleCount];
-      if(!p){ p = {x:0, y:0}; samplePool[sampleCount] = p; }
-      p.x = x; p.y = y; sampleCount++;
+      if(!p){ p = {x:0, y:0, dist:0, r:0, nx:0, ny:0}; samplePool[sampleCount] = p; }
+      p.x = x; p.y = y; p.dist = dist; sampleCount++;
     }
-    emit(head.x, head.y);
-    var acc = 0, nextAt = 11;
+    emit(head.x, head.y, 0);
+    var acc = 0, nextAt = 10;
     for(var i = 1; i < trail.length && nextAt <= snakeLength; i++){
       var a = trail[i - 1], b = trail[i];
       var seg = Math.hypot(b.x - a.x, b.y - a.y);
       while(seg > 0 && acc + seg >= nextAt && nextAt <= snakeLength){
-        var f = (nextAt - acc) / seg;
-        emit(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
-        nextAt += 11;
+        var fr = (nextAt - acc) / seg;
+        emit(a.x + (b.x - a.x) * fr, a.y + (b.y - a.y) * fr, nextAt);
+        nextAt += 10;
       }
       acc += seg;
       if(acc > snakeLength) break;
     }
+    var alive = state === "playing" || state === "celebrating";
+    var sway = reduced ? 0 : (alive ? 1 : 0.35);
+    for(var j = 0; j < sampleCount; j++){
+      var p = samplePool[j];
+      var prev = samplePool[Math.max(0, j - 1)], next = samplePool[Math.min(sampleCount - 1, j + 1)];
+      var tx = next.x - prev.x, ty = next.y - prev.y;
+      var tl = Math.hypot(tx, ty) || 1;
+      p.nx = -ty / tl; p.ny = tx / tl;
+      p.angle = Math.atan2(ty, tx);
+      var frac = snakeLength ? p.dist / snakeLength : 0;
+      var neck = 0.8 + 0.2 * Math.min(1, p.dist / 70);
+      var taper = 1 - Math.pow(Math.max(0, (frac - 0.18) / 0.82), 1.6) * 0.9;
+      var r = Math.max(1.4, HEAD_R * neck * taper);
+      for(var w = 0; w < swallow.length; w++){
+        var dd = p.dist - swallow[w].dist;
+        r += swallow[w].size * Math.exp(-(dd * dd) / 1352);
+      }
+      p.r = r;
+      var amp = Math.min(5.2, p.dist / 55) * sway;
+      var wave = Math.sin((p.dist - distanceTravelled) * 0.052 + (alive ? 0 : t * 0.0016)) * amp;
+      p.x += p.nx * wave;
+      p.y += p.ny * wave;
+    }
   }
+  function ribbonPath(offsetX, offsetY){
+    ctx.beginPath();
+    for(var i = 0; i < sampleCount; i++){
+      var p = samplePool[i];
+      var x = p.x + p.nx * p.r + (offsetX || 0), y = p.y + p.ny * p.r + (offsetY || 0);
+      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    for(var j = sampleCount - 1; j >= 0; j--){
+      var q = samplePool[j];
+      ctx.lineTo(q.x - q.nx * q.r + (offsetX || 0), q.y - q.ny * q.r + (offsetY || 0));
+    }
+    ctx.closePath();
+  }
+  function spinePath(off){
+    ctx.beginPath();
+    for(var i = 0; i < sampleCount; i++){
+      var p = samplePool[i];
+      var x = p.x + p.nx * (off || 0), y = p.y + p.ny * (off || 0);
+      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+  }
+
+  function drawSnake(t, idx){
+    var th = theme();
+    sampleBody(t);
+    if(sampleCount < 2) return;
+    var fever = feverActive();
+
+    // soft shadow, cast down and to the right
+    ribbonPath(9, 13);
+    ctx.fillStyle = "rgba(8,16,8,.20)"; ctx.fill();
+    ribbonPath(5, 8);
+    ctx.fillStyle = "rgba(8,16,8,.26)"; ctx.fill();
+
+    ribbonPath(0, 0);
+    ctx.fillStyle = th.snake;
+    ctx.fill();
+
+    ctx.save();
+    ribbonPath(0, 0);
+    ctx.clip();
+
+    // markings, following the spine
+    var style = th.patternStyle;
+    if(style === "stripe"){
+      ctx.strokeStyle = th.pattern; ctx.globalAlpha = .5;
+      ctx.lineWidth = 9; ctx.lineCap = "round";
+      spinePath(0); ctx.stroke();
+      ctx.globalAlpha = .35; ctx.strokeStyle = th.snakeLight; ctx.lineWidth = 3;
+      spinePath(0); ctx.stroke();
+      ctx.globalAlpha = 1;
+    } else {
+      var lastMark = -100, markIndex = 0;
+      for(var i = 2; i < sampleCount - 1; i++){
+        var p = samplePool[i];
+        if(p.dist < 36 || p.dist - lastMark < 47) continue;
+        lastMark = p.dist; markIndex++;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        if(style === "saddle"){
+          ctx.globalAlpha = .62; ctx.fillStyle = th.pattern;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 15, p.r * .88, 0, 0, 6.29);
+          ctx.fill();
+          ctx.globalAlpha = .3; ctx.fillStyle = th.snakeLight;
+          ctx.beginPath();
+          ctx.ellipse(-9, 0, 4.5, p.r * .8, 0, 0, 6.29);
+          ctx.fill();
+        } else if(style === "bands"){
+          ctx.globalAlpha = th.kind === "marsh" ? .75 : .6;
+          ctx.strokeStyle = th.pattern;
+          ctx.lineWidth = 13; ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(0, -p.r * .95); ctx.lineTo(0, p.r * .95);
+          ctx.stroke();
+        } else { // side spots, alternating
+          ctx.globalAlpha = .6; ctx.fillStyle = th.pattern;
+          var side = markIndex % 2 ? 1 : -1;
+          ctx.beginPath();
+          ctx.ellipse(0, side * p.r * .55, 10, p.r * .42, 0, 0, 6.29);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(14, -side * p.r * .55, 7, p.r * .32, 0, 0, 6.29);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // scale texture over everything
+    ctx.globalAlpha = .34;
+    ctx.fillStyle = getScalePattern(idx);
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.globalAlpha = 1;
+
+    // cylindrical shading: lit spine, shaded flanks
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(0,0,0,.20)"; ctx.lineWidth = 13;
+    spinePath(8); ctx.stroke();
+    spinePath(-8); ctx.stroke();
+    ctx.strokeStyle = th.snakeLight; ctx.globalAlpha = .30; ctx.lineWidth = 8;
+    spinePath(-3); ctx.stroke();
+    ctx.globalAlpha = 1;
+    if(fever){
+      // iridescent sheen sweeping the scales
+      ctx.strokeStyle = "hsla(" + ((t / 6) % 360) + ",85%,72%,.30)";
+      ctx.lineWidth = 17;
+      spinePath(0); ctx.stroke();
+    }
+    ctx.restore();
+
+    // outline
+    ribbonPath(0, 0);
+    ctx.strokeStyle = th.snakeDark; ctx.globalAlpha = .65; ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    drawHead(t, th, fever);
+  }
+
+  function drawHead(t, th, fever){
+    var hx = Math.cos(heading), hy = Math.sin(heading);
+    var open = mouthOpen();
+    ctx.save();
+    ctx.translate(head.x, head.y);
+    ctx.rotate(heading);
+
+    // shadow
+    ctx.fillStyle = "rgba(8,16,8,.30)";
+    ctx.beginPath(); ctx.ellipse(3, 7, 21, 14, 0, 0, 6.29); ctx.fill();
+
+    // tongue — flicks to taste the air, faster near prey
+    var nearPrey = open > 0.05;
+    var period = nearPrey ? 1100 : 2600;
+    var phase = (t % period) / period;
+    var ext = 0;
+    if(!reduced && state !== "over"){
+      if(phase < .12) ext = phase / .12;
+      else if(phase < .3) ext = 1 - (phase - .12) / .18 * .35;
+      else if(phase < .42) ext = .65 * (1 - (phase - .3) / .12);
+    }
+    if(ext > 0.02 && open < 0.4){
+      var tl = 26 * ext;
+      ctx.strokeStyle = "#8e2434"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(17, 0); ctx.lineTo(17 + tl, 0);
+      ctx.moveTo(17 + tl, 0); ctx.lineTo(17 + tl + 8, -5);
+      ctx.moveTo(17 + tl, 0); ctx.lineTo(17 + tl + 8, 5);
+      ctx.stroke();
+    }
+
+    // lower jaw drops as the mouth opens
+    if(open > 0.03){
+      ctx.fillStyle = "#5c1f28";
+      ctx.beginPath();
+      ctx.moveTo(2, 0);
+      ctx.lineTo(19, -7 * open - 1);
+      ctx.lineTo(19, 7 * open + 1);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = th.snakeDark;
+      ctx.beginPath();
+      ctx.ellipse(9, 6 * open + 4, 12, 5.5, .18 * open, 0, 6.29);
+      ctx.fill();
+    }
+
+    // skull: broad jaw, tapered snout
+    var grad = ctx.createLinearGradient(0, -16, 0, 16);
+    grad.addColorStop(0, th.snakeLight);
+    grad.addColorStop(.45, th.snake);
+    grad.addColorStop(1, th.snakeDark);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(21, 0);
+    ctx.bezierCurveTo(19, -7, 12, -12.5, 2, -14.5);
+    ctx.bezierCurveTo(-8, -16, -16, -12, -17, -5);
+    ctx.lineTo(-17, 5);
+    ctx.bezierCurveTo(-16, 12, -8, 16, 2, 14.5);
+    ctx.bezierCurveTo(12, 12.5, 19, 7, 21, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = th.snakeDark; ctx.globalAlpha = .6; ctx.lineWidth = 1.8;
+    ctx.stroke(); ctx.globalAlpha = 1;
+
+    // head scales — a few plate seams
+    ctx.strokeStyle = th.snakeDark; ctx.globalAlpha = .4; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(6, 0, 9, -1.1, 1.1); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-4, 0, 11, -1.2, 1.2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14, -5); ctx.quadraticCurveTo(17, 0, 14, 5); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // mouth line
+    ctx.strokeStyle = "rgba(20,26,16,.65)"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+    [-1, 1].forEach(function(side){
+      ctx.beginPath();
+      ctx.moveTo(20, side * 1.5);
+      ctx.quadraticCurveTo(8, side * (8 + open * 5), -8, side * 11.5);
+      ctx.stroke();
+    });
+
+    // nostrils
+    ctx.fillStyle = "rgba(20,26,16,.7)";
+    [-1, 1].forEach(function(side){
+      ctx.beginPath(); ctx.arc(16.5, side * 3.6, 1.5, 0, 6.29); ctx.fill();
+    });
+
+    // eyes: amber iris, vertical pupil, glossy catchlight.
+    // No eyelids — snakes never blink. Pupils glance toward the
+    // target heading so input registers before the body follows.
+    var lookDelta = wrapAngle(targetAngle - heading);
+    if(lookDelta > .65) lookDelta = .65;
+    else if(lookDelta < -.65) lookDelta = -.65;
+    [-1, 1].forEach(function(side){
+      var ex = 6, ey = side * 9.5;
+      ctx.fillStyle = th.snakeDark;
+      ctx.beginPath(); ctx.arc(ex, ey, 6.6, 0, 6.29); ctx.fill();
+      ctx.fillStyle = fever ? "#e9d99a" : th.eye;
+      ctx.beginPath(); ctx.arc(ex, ey, 5.4, 0, 6.29); ctx.fill();
+      ctx.save();
+      ctx.translate(ex + Math.cos(lookDelta * .8) * 1.2, ey + Math.sin(lookDelta * .8) * side * 1.6);
+      ctx.rotate(lookDelta * .5);
+      ctx.fillStyle = "#101408";
+      ctx.beginPath(); ctx.ellipse(0, 0, 1.7, 4.4, 0, 0, 6.29); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.beginPath(); ctx.arc(ex + 1.8, ey - 2, 1.5, 0, 6.29); ctx.fill();
+      // brow ridge
+      ctx.strokeStyle = th.snakeDark; ctx.globalAlpha = .55; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(ex, ey, 7, side > 0 ? .3 : Math.PI - 2.2, side > 0 ? 2.2 : Math.PI - .3); ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+
+    ctx.restore();
+
+    if(graceUntil && !reduced && Math.floor(t / 90) % 2 === 0){
+      ctx.strokeStyle = "rgba(220,70,50,.9)"; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(head.x, head.y, CELL * 0.58, 0, 6.29); ctx.stroke();
+    }
+    void hx; void hy;
+  }
+
+  /* ---------- prey ---------- */
+  function drawMouse(pt, t, th){
+    var distHead = Math.hypot(pt.x - head.x, pt.y - head.y);
+    var wary = distHead < 210 && state === "playing";
+    // A wary mouse freezes, ears flat, facing away from the snake.
+    var angle = wary
+      ? Math.atan2(pt.y - head.y, pt.x - head.x)
+      : pt.angle + Math.sin(t / 2400 + pt.seed) * .35;
+    var breathe = 1 + Math.sin(t / 320 + pt.seed) * .035;
+    var tremble = wary && !reduced ? Math.sin(t / 28) * .7 : 0;
+
+    ctx.save();
+    ctx.translate(pt.x + tremble, pt.y);
+    ctx.rotate(angle);
+
+    // shadow
+    ctx.fillStyle = "rgba(8,16,8,.32)";
+    ctx.beginPath(); ctx.ellipse(2, 7, 24, 12, 0, 0, 6.29); ctx.fill();
+
+    // tail, curving behind
+    ctx.strokeStyle = "#b08d84"; ctx.lineCap = "round";
+    var sway = Math.sin(t / 700 + pt.seed) * 6;
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(-18, 0);
+    ctx.quadraticCurveTo(-32, sway * .5, -44, sway);
+    ctx.stroke();
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-40, sway * .92);
+    ctx.quadraticCurveTo(-48, sway * 1.1, -54, sway * 1.25);
+    ctx.stroke();
+
+    // hind feet
+    ctx.fillStyle = "#a88a7c";
+    [-1, 1].forEach(function(side){
+      ctx.beginPath(); ctx.ellipse(-12, side * 11, 7, 3.4, side * .5, 0, 6.29); ctx.fill();
+    });
+
+    // body — fur gradient, pale belly edge
+    ctx.scale(breathe, breathe);
+    var fur = ctx.createLinearGradient(0, -13, 0, 13);
+    fur.addColorStop(0, th.mouse);
+    fur.addColorStop(.55, th.mouse);
+    fur.addColorStop(1, "#d8cbb8");
+    ctx.fillStyle = fur;
+    ctx.beginPath(); ctx.ellipse(-2, 0, 21, 13.5, 0, 0, 6.29); ctx.fill();
+    // fur strokes along the back
+    ctx.strokeStyle = "rgba(40,30,20,.28)"; ctx.lineWidth = 1.3;
+    for(var i = 0; i < 7; i++){
+      var fx = -16 + i * 5, fy = Math.sin(i * 2.3 + pt.seed) * 6;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.quadraticCurveTo(fx - 3, fy + 1.5, fx - 7, fy + 2.5);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(255,250,238,.35)";
+    ctx.beginPath(); ctx.ellipse(-2, -2, 19, 11, 0, Math.PI * 1.08, Math.PI * 1.72); ctx.stroke();
+
+    // head and snout
+    ctx.fillStyle = th.mouse;
+    ctx.beginPath(); ctx.ellipse(15, 0, 11.5, 8.6, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(20, -5.5); ctx.lineTo(31, 0); ctx.lineTo(20, 5.5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#c98a8a";
+    ctx.beginPath(); ctx.arc(30.5, 0, 2.3, 0, 6.29); ctx.fill();
+
+    // whiskers
+    ctx.strokeStyle = "rgba(245,242,232,.75)"; ctx.lineWidth = 1;
+    [-1, 1].forEach(function(side){
+      for(var wI = 0; wI < 3; wI++){
+        ctx.beginPath();
+        ctx.moveTo(27, side * 2);
+        ctx.quadraticCurveTo(36, side * (5 + wI * 3.4), 44, side * (7 + wI * 5));
+        ctx.stroke();
+      }
+    });
+
+    // ears — flatten when wary, twitch now and then
+    var earFlat = wary ? .45 : 1;
+    var twitch = (!wary && Math.floor(t / 1700 + pt.seed) % 4 === 0) ? Math.sin(t / 40) * .12 : 0;
+    [-1, 1].forEach(function(side){
+      ctx.save();
+      ctx.translate(9, side * 7.5);
+      ctx.rotate(side * (.5 + twitch));
+      ctx.scale(1, earFlat);
+      ctx.fillStyle = th.mouse;
+      ctx.beginPath(); ctx.arc(0, 0, 6.4, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#d9a7a0";
+      ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, 6.29); ctx.fill();
+      ctx.restore();
+    });
+
+    // eyes — glossy black beads
+    [-1, 1].forEach(function(side){
+      ctx.fillStyle = "#171310";
+      ctx.beginPath(); ctx.arc(17, side * 5.6, 2.9, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.95)";
+      ctx.beginPath(); ctx.arc(18, side * 4.7, 1, 0, 6.29); ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
+  function drawFrog(pt, t){
+    var hop = reduced ? 0 : Math.abs(Math.sin(t / 420 + pt.seed)) * 3;
+    var throat = 1 + Math.sin(t / 260) * .18;
+    ctx.save();
+    ctx.translate(pt.x, pt.y - hop);
+    ctx.rotate(pt.angle + Math.sin(t / 3000) * .2);
+
+    ctx.fillStyle = "rgba(8,16,8,.34)";
+    ctx.beginPath(); ctx.ellipse(2, 9 + hop, 23, 12, 0, 0, 6.29); ctx.fill();
+
+    // folded hind legs
+    [-1, 1].forEach(function(side){
+      ctx.fillStyle = "#a87f24";
+      ctx.beginPath(); ctx.ellipse(-9, side * 15, 15, 7, side * .55, 0, 6.29); ctx.fill();
+      // toes
+      ctx.strokeStyle = "#a87f24"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+      for(var toe = -1; toe <= 1; toe++){
+        ctx.beginPath();
+        ctx.moveTo(-20, side * 19);
+        ctx.lineTo(-27, side * 19 + toe * 5);
+        ctx.stroke();
+      }
+      // front legs
+      ctx.strokeStyle = "#c49a2e"; ctx.lineWidth = 4.4;
+      ctx.beginPath();
+      ctx.moveTo(9, side * 11); ctx.lineTo(16, side * 17);
+      ctx.stroke();
+    });
+
+    // body — the Panama golden frog's burnished skin
+    var skin = ctx.createLinearGradient(0, -16, 0, 16);
+    skin.addColorStop(0, "#e8c85a");
+    skin.addColorStop(.55, "#cfa63a");
+    skin.addColorStop(1, "#9a741f");
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.ellipse(0, 0, 21, 15.5, 0, 0, 6.29); ctx.fill();
+    // dark marbling
+    ctx.fillStyle = "rgba(60,44,10,.5)";
+    var rnd = seeded(Math.floor(pt.seed));
+    for(var i = 0; i < 9; i++){
+      ctx.beginPath();
+      ctx.ellipse(-14 + rnd() * 26, -10 + rnd() * 20, 2.4 + rnd() * 3.6, 1.8 + rnd() * 2.6, rnd() * 3, 0, 6.29);
+      ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255,246,200,.4)";
+    ctx.beginPath(); ctx.ellipse(-3, -6, 13, 5.5, -.2, 0, 6.29); ctx.fill();
+
+    // pulsing throat pouch
+    ctx.fillStyle = "#f0dc9a";
+    ctx.beginPath(); ctx.ellipse(15, 0, 7 * throat, 6.4 * throat, 0, 0, 6.29); ctx.fill();
+
+    // bulging eyes
+    [-1, 1].forEach(function(side){
+      ctx.fillStyle = "#cfa63a";
+      ctx.beginPath(); ctx.arc(11, side * 8.5, 6.6, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#2c2008";
+      ctx.beginPath(); ctx.arc(12.5, side * 8.5, 4.1, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.95)";
+      ctx.beginPath(); ctx.arc(14, side * 7, 1.5, 0, 6.29); ctx.fill();
+    });
+    // mouth line
+    ctx.strokeStyle = "rgba(60,44,10,.6)"; ctx.lineWidth = 1.7; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(20, -6); ctx.quadraticCurveTo(23, 0, 20, 6);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // a soft glint so the rare frog reads at a glance
+    ctx.strokeStyle = "rgba(233,217,154,.55)"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 30 + Math.sin(t / 300) * 3, 0, 6.29);
+    ctx.stroke();
+  }
+
+  /* ---------- rocks ---------- */
+  function drawRock(b, th){
+    var cx = (b.x + .5) * CELL, cy = (b.y + .5) * CELL;
+    var rnd = seeded(b.seed);
+    var pts = [];
+    var n = 8;
+    for(var i = 0; i < n; i++){
+      var a = (i / n) * Math.PI * 2 + rnd() * .4;
+      var r = 16.5 + rnd() * 6.5;
+      pts.push({x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * .88});
+    }
+    // shadow
+    ctx.fillStyle = "rgba(8,16,8,.34)";
+    ctx.beginPath(); ctx.ellipse(cx + 4, cy + 9, 22, 11, 0, 0, 6.29); ctx.fill();
+    // body
+    var grad = ctx.createLinearGradient(cx - 14, cy - 16, cx + 12, cy + 16);
+    grad.addColorStop(0, th.rock);
+    grad.addColorStop(1, th.rockDark);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for(var j = 1; j < n; j++) ctx.lineTo(pts[j].x, pts[j].y);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.6; ctx.stroke();
+    // facets
+    ctx.strokeStyle = "rgba(0,0,0,.22)"; ctx.lineWidth = 1.3;
+    for(var k = 0; k < n; k += 2){
+      ctx.beginPath();
+      ctx.moveTo(cx + (rnd()-.5)*6, cy + (rnd()-.5)*6);
+      ctx.lineTo(pts[k].x, pts[k].y);
+      ctx.stroke();
+    }
+    // lit top face
+    ctx.fillStyle = "rgba(255,255,255,.20)";
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, cy - 6);
+    ctx.lineTo(cx - 2, cy - 14);
+    ctx.lineTo(cx + 10, cy - 8);
+    ctx.lineTo(cx + 4, cy + 1);
+    ctx.lineTo(cx - 8, cy + 2);
+    ctx.closePath(); ctx.fill();
+    // a crack
+    ctx.strokeStyle = "rgba(0,0,0,.4)"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    var crx = cx - 6 + rnd() * 10, cry = cy - 10;
+    ctx.moveTo(crx, cry);
+    ctx.lineTo(crx + 4, cry + 8);
+    ctx.lineTo(crx - 2, cry + 16);
+    ctx.stroke();
+    // moss in the crevices (not in the desert)
+    if(th.kind !== "desert"){
+      ctx.fillStyle = th.veg;
+      ctx.globalAlpha = .65;
+      for(var m = 0; m < 5; m++){
+        ctx.beginPath();
+        ctx.arc(cx - 12 + rnd() * 24, cy + 4 + rnd() * 11, 2 + rnd() * 3.4, 0, 6.29);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawShed(t){
+    if(!shedTrail || t > shedUntil || shedTrail.length < 2) return;
+    var fade = Math.min(1, (shedUntil - t) / 1800);
+    ctx.save();
+    ctx.globalAlpha = .34 * fade;
+    ctx.strokeStyle = "#e8e4d2";
+    ctx.lineWidth = 24; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(shedTrail[0].x, shedTrail[0].y);
+    for(var i = 1; i < shedTrail.length; i++) ctx.lineTo(shedTrail[i].x, shedTrail[i].y);
+    ctx.stroke();
+    ctx.globalAlpha = .22 * fade;
+    ctx.strokeStyle = "#b8b29a"; ctx.lineWidth = 24;
+    ctx.setLineDash([3, 13]);
+    ctx.beginPath();
+    ctx.moveTo(shedTrail[0].x, shedTrail[0].y);
+    for(var j = 1; j < shedTrail.length; j++) ctx.lineTo(shedTrail[j].x, shedTrail[j].y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
   function draw(){
     var th = theme(), t = now();
+    var idx = habitat();
     var scale = canvas.width / SIZE;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.save();
@@ -735,126 +1573,104 @@
       ctx.translate((Math.random()-.5)*shake, (Math.random()-.5)*shake);
       shake *= 0.86;
     }
-    ctx.fillStyle = th.bg1; ctx.fillRect(-24, -24, SIZE + 48, SIZE + 48);
-    ctx.drawImage(backgroundCanvas(), 0, 0, SIZE, SIZE);
+    ctx.fillStyle = th.ground1; ctx.fillRect(-24, -24, SIZE + 48, SIZE + 48);
+    ctx.drawImage(bgCache, 0, 0, SIZE, SIZE);
 
-    // blocks
-    blocks.forEach(function(b){
-      ctx.fillStyle = "rgba(0,0,0,.4)";
-      roundRect(b.x*CELL+3, b.y*CELL+5, CELL-6, CELL-6, 9); ctx.fill();
-      ctx.fillStyle = "#8b93a7";
-      roundRect(b.x*CELL+3, b.y*CELL+3, CELL-6, CELL-6, 9); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,.35)";
-      roundRect(b.x*CELL+8, b.y*CELL+7, CELL-16, 8, 4); ctx.fill();
-    });
+    drawShed(t);
+    blocks.forEach(function(b){ drawRock(b, th); });
 
-    var pulse = 1 + Math.sin(t / 180) * 0.13;
-    if(food) drawOrb(food, th.food, pulse, false);
+    if(food) drawMouse(food, t, th);
     if(golden){
       var left = goldenUntil - t;
-      if(left > 1200 || Math.floor(t / 160) % 2 === 0) drawOrb(golden, "#facc15", 1.08 + Math.sin(t/110)*0.12, true);
+      if(left > 1200 || Math.floor(t / 180) % 2 === 0) drawFrog(golden, t);
     }
 
-    // snake body: tapered, banded segments along the trail
-    sampleBody();
-    var fever = feverActive();
-    ctx.lineCap = "round"; ctx.lineJoin = "round";
-    if(sampleCount > 1){
-      ctx.strokeStyle = "rgba(0,0,0,.22)";
-      ctx.lineWidth = 27;
-      ctx.beginPath();
-      ctx.moveTo(samplePool[0].x, samplePool[0].y + 6);
-      for(var si = 1; si < sampleCount; si++) ctx.lineTo(samplePool[si].x, samplePool[si].y + 6);
-      ctx.stroke();
-    }
-    for(var i = sampleCount - 1; i >= 1; i--){
-      var frac = sampleCount > 1 ? i / (sampleCount - 1) : 0;
-      var r = HEAD_R - 0.5 - Math.pow(frac, 0.8) * 9.5;
-      if(fever) ctx.strokeStyle = "hsl(" + ((t/4 + i*22) % 360) + ",90%,62%)";
-      else ctx.strokeStyle = i % 2 ? th.snake2 : th.snake;
-      ctx.lineWidth = r * 2;
-      ctx.beginPath();
-      ctx.moveTo(samplePool[i].x, samplePool[i].y);
-      ctx.lineTo(samplePool[i - 1].x, samplePool[i - 1].y);
-      ctx.stroke();
-    }
-    // head
-    ctx.fillStyle = fever ? "hsl(" + ((t/4) % 360) + ",90%,62%)" : th.snake;
-    ctx.beginPath(); ctx.arc(head.x, head.y, HEAD_R + 0.5, 0, 6.29); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,.28)";
-    ctx.beginPath(); ctx.arc(head.x - 5, head.y - 6.5, 7, 0, 6.29); ctx.fill();
+    drawSnake(t, idx);
 
-    var hx = Math.cos(heading), hy = Math.sin(heading);
-    var px = -hy, py = hx;
-    if(graceUntil && !reduced && Math.floor(t / 90) % 2 === 0){
-      ctx.strokeStyle = "rgba(255,80,80,.95)"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(head.x, head.y, CELL * 0.55, 0, 6.29); ctx.stroke();
-    }
-    // Eyes glance toward the target heading, so input registers
-    // visually the instant it is given, before the body follows.
-    var lookDelta = wrapAngle(targetAngle - heading);
-    if(lookDelta > 0.65) lookDelta = 0.65;
-    else if(lookDelta < -0.65) lookDelta = -0.65;
-    var look = heading + lookDelta * 0.75;
-    var lx = Math.cos(look), ly = Math.sin(look);
-    [-1, 1].forEach(function(side){
-      var exx = head.x + hx*7 + px*side*8, eyy = head.y + hy*7 + py*side*8;
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(exx, eyy, 6.4, 0, 6.29); ctx.fill();
-      ctx.fillStyle = "#14231b"; ctx.beginPath(); ctx.arc(exx + lx*2.6, eyy + ly*2.6, 3.4, 0, 6.29); ctx.fill();
-    });
-    // tongue flick
-    if(state === "playing" && Math.floor(t / 900) % 3 === 0){
-      ctx.strokeStyle = "#ff5a76"; ctx.lineWidth = 3.4;
-      var tx = head.x + hx * CELL * .52, ty = head.y + hy * CELL * .52;
-      ctx.beginPath(); ctx.moveTo(head.x + hx*CELL*.4, head.y + hy*CELL*.4); ctx.lineTo(tx, ty);
-      ctx.moveTo(tx, ty); ctx.lineTo(tx + hx*7 + px*5, ty + hy*7 + py*5);
-      ctx.moveTo(tx, ty); ctx.lineTo(tx + hx*7 - px*5, ty + hy*7 - py*5);
-      ctx.stroke();
-    }
+    // foreground rim vegetation, over the snake
+    ctx.drawImage(fgCache, 0, 0, SIZE, SIZE);
 
-    // floating stick while dragging on the board
     if(boardDrag){
-      ctx.globalAlpha = .28; ctx.fillStyle = "#fff";
+      ctx.globalAlpha = .22; ctx.fillStyle = "#f2f5ea";
       ctx.beginPath(); ctx.arc(boardDrag.ox, boardDrag.oy, 54, 0, 6.29); ctx.fill();
-      ctx.globalAlpha = .55;
+      ctx.globalAlpha = .5;
       ctx.beginPath(); ctx.arc(boardDrag.ox + boardDrag.dx, boardDrag.oy + boardDrag.dy, 24, 0, 6.29); ctx.fill();
       ctx.globalAlpha = 1;
     }
 
-    // particles
     particles.forEach(function(p){
-      ctx.globalAlpha = Math.max(0, 1 - p.life / p.ttl);
-      ctx.fillStyle = p.color;
-      if(p.confetti){
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + p.life * 5);
-        ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2); ctx.restore();
-      } else {
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1 - p.life/p.ttl*.6), 0, 6.29); ctx.fill();
+      var lifeFrac = p.life / p.ttl;
+      if(p.type === "leaf"){
+        ctx.globalAlpha = Math.max(0, Math.min(1, (1 - lifeFrac) * 2)) * .9;
+        ctx.fillStyle = p.color;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + p.life * p.spin);
+        ctx.beginPath();
+        ctx.moveTo(-p.size, 0);
+        ctx.quadraticCurveTo(0, -p.size * .55, p.size, 0);
+        ctx.quadraticCurveTo(0, p.size * .55, -p.size, 0);
+        ctx.fill();
+        ctx.restore();
+      } else if(p.type === "pollen" || p.type === "firefly"){
+        var glow = p.type === "firefly" ? (0.35 + 0.65 * Math.abs(Math.sin(p.life * 2.4 + p.rot))) : 1;
+        ctx.globalAlpha = Math.max(0, 1 - lifeFrac) * glow;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 2.6, 0, 6.29);
+        ctx.globalAlpha *= .18; ctx.fill();
+        ctx.globalAlpha = Math.max(0, 1 - lifeFrac) * glow;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * .8, 0, 6.29); ctx.fill();
+      } else { // dust
+        ctx.globalAlpha = Math.max(0, (1 - lifeFrac)) * .4;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (1 + lifeFrac * 1.6), 0, 6.29);
+        ctx.fill();
       }
     });
     ctx.globalAlpha = 1;
 
-    // floaters
     ctx.textAlign = "center";
     floaters.forEach(function(f){
       var a = Math.max(0, 1 - f.life / f.ttl);
       ctx.globalAlpha = a;
-      ctx.font = "700 " + (f.big ? 44 : 27) + "px Fredoka, sans-serif";
-      ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,.45)";
-      var yy = f.y - f.life * 62;
+      ctx.font = (f.big ? "italic 700 42px Newsreader, Georgia, serif" : "800 25px 'Public Sans', sans-serif");
+      ctx.lineWidth = 6; ctx.strokeStyle = "rgba(10,20,10,.55)";
+      var yy = f.y - f.life * 54;
       ctx.strokeText(f.text, f.x, yy);
       ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, yy);
     });
     ctx.globalAlpha = 1;
     ctx.restore();
 
-    // fever vignette / crash-save warning edge
-    if(fever){
-      ctx.strokeStyle = "hsla(" + (t/5 % 360) + ",95%,65%,.9)";
-      ctx.lineWidth = 10; ctx.strokeRect(5, 5, SIZE - 10, SIZE - 10);
+    if(feverActive()){
+      ctx.strokeStyle = "rgba(233,217,154,.75)";
+      ctx.lineWidth = 7; ctx.strokeRect(3.5, 3.5, SIZE - 7, SIZE - 7);
     } else if(graceUntil){
-      ctx.strokeStyle = "rgba(255,80,80,.9)";
-      ctx.lineWidth = 10; ctx.strokeRect(5, 5, SIZE - 10, SIZE - 10);
+      ctx.strokeStyle = "rgba(220,70,50,.85)";
+      ctx.lineWidth = 7; ctx.strokeRect(3.5, 3.5, SIZE - 7, SIZE - 7);
+    }
+  }
+
+  /* ---------- ambient life: pollen, drifting leaves, fireflies ---------- */
+  function spawnAmbient(t){
+    if(reduced || t < ambientAt || particles.length > 170) return;
+    ambientAt = t + 420 + Math.random() * 700;
+    var kind = theme().kind;
+    if(kind === "marsh"){
+      particles.push({x:Math.random()*SIZE, y:Math.random()*SIZE,
+        vx:(Math.random()-.5)*26, vy:(Math.random()-.5)*20,
+        life:0, ttl:4 + Math.random()*3, size:2.6, color:"#e8f0a8",
+        type:"firefly", rot:Math.random()*6.28, spin:0});
+    } else if(kind === "autumn" || kind === "forest"){
+      particles.push({x:Math.random()*SIZE, y:-12,
+        vx:(Math.random()-.5)*50, vy:36 + Math.random()*46,
+        life:0, ttl:5 + Math.random()*3, size:5 + Math.random()*6,
+        color:theme().litter, type:"leaf", rot:Math.random()*6.28,
+        spin:(Math.random()-.5)*4, sway:Math.random()*6.28});
+    } else {
+      particles.push({x:Math.random()*SIZE, y:Math.random()*SIZE,
+        vx:8 + Math.random()*20, vy:(Math.random()-.5)*12,
+        life:0, ttl:4 + Math.random()*3, size:2.2, color:"#f2e9c8",
+        type:"pollen", rot:Math.random()*6.28, spin:0});
     }
   }
 
@@ -871,14 +1687,16 @@
       if(t >= celebrateUntil){
         state = "playing";
         startDelayUntil = t + 160;
+        currentSpeed = speed() * 0.45;
       }
     }
     if(state === "playing"){
       if(graceUntil){
-        turnHeading(dt, 1.7);   // swing toward the escape direction
+        turnHeading(dt, 1.7);
         if(t >= graceUntil){
           graceUntil = 0;
           graceCooldownUntil = t + 900;
+          currentSpeed = speed() * 0.5;
         }
       } else if(t < startDelayUntil){
         turnHeading(dt, 1);
@@ -891,21 +1709,27 @@
       if(combo > 0 && t - lastEatAt >= 4000){ combo = 0; updateHud(); }
       if(feverActive()){
         dopamine = Math.max(0, (feverUntil - t) / 80);
-        if(Math.random() < .5 && trail.length){
-          var s = trail[Math.floor(Math.random() * trail.length)];
-          if(particles.length < 220) particles.push({x:s.x, y:s.y, vx:(Math.random()-.5)*40, vy:-50-Math.random()*60,
-            life:0, ttl:.6, size:3+Math.random()*4, color:"hsl(" + (t/4 % 360) + ",95%,68%)"});
-        }
       } else if(dopamine > 0){
         dopamine = Math.max(0, dopamine - dtMs * 0.0022);
       }
       updateHud();
     }
+    spawnAmbient(t);
     particles = particles.filter(function(p){
       p.life += dt;
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      if(!p.confetti) p.vy += 520 * dt; else p.vx *= 0.995;
-      return p.life < p.ttl && p.y < SIZE + 30;
+      if(p.type === "leaf"){
+        p.x += (p.vx + Math.sin(p.life * 2.2 + (p.sway || 0)) * 34) * dt;
+        p.y += p.vy * dt;
+        p.vy += 26 * dt;
+        if(p.vy > 95) p.vy = 95;
+      } else if(p.type === "dust"){
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.vx *= (1 - dt * 2.4); p.vy = p.vy * (1 - dt * 2.4) - 9 * dt;
+      } else {
+        p.x += (p.vx + Math.sin(p.life * 1.7 + p.rot) * 14) * dt;
+        p.y += (p.vy + Math.cos(p.life * 1.3 + p.rot) * 10) * dt;
+      }
+      return p.life < p.ttl && p.y < SIZE + 34 && p.x > -40 && p.x < SIZE + 40;
     });
     floaters = floaters.filter(function(f){ f.life += dt; return f.life < f.ttl; });
     draw();
@@ -931,7 +1755,6 @@
       heldKeys[key] = true;
       applyHeldKeys();
     } else if(key === "q" || key === "e"){
-      // Fine-turn in 6° nudges (key repeat makes it a smooth sweep).
       e.preventDefault();
       ensureAudio();
       if(state === "idle" || state === "over") start();
@@ -976,11 +1799,8 @@
       var clamp = Math.min(len, 54);
       boardDrag.dx = len ? dx / len * clamp : 0;
       boardDrag.dy = len ? dy / len * clamp : 0;
-      // Small dead zone so a resting thumb doesn't jitter the heading;
-      // beyond it, the drag direction is the heading, any of 360°.
       if(len > 16) setTargetAngle(Math.atan2(dy, dx), true);
     } else if(e.pointerType === "mouse" && e.buttons === 0 && state === "playing"){
-      // Desktop: the snake simply follows where you point.
       var q = boardPoint(e);
       var mx = q.x - head.x, my = q.y - head.y;
       if(mx * mx + my * my > 40 * 40) setTargetAngle(Math.atan2(my, mx), false);
@@ -1008,7 +1828,7 @@
     if(len > 9) setTargetAngle(Math.atan2(dy, dx), true);
   }
   el.stick.addEventListener("pointerdown", function(e){
-    if(stickPointerId !== null) return;   // one thumb at a time
+    if(stickPointerId !== null) return;
     e.preventDefault();
     ensureAudio();
     stickPointerId = e.pointerId;
@@ -1027,7 +1847,6 @@
     stickPointerId = null;
     el.stick.classList.add("released");
     el.stickKnob.style.transform = "translate(-50%,-50%)";
-    // Heading persists after release — the snake keeps its course.
   }
   el.stick.addEventListener("pointerup", endStick);
   el.stick.addEventListener("pointercancel", endStick);
@@ -1047,16 +1866,15 @@
     soundOn = !soundOn;
     el.soundBtn.textContent = soundOn ? "Sound: On" : "Sound: Off";
     el.soundBtn.setAttribute("aria-pressed", String(soundOn));
-    if(soundOn){ ensureAudio(); tone(880, .15, "sine", .12); }
+    if(soundOn){ ensureAudio(); noise(.25, .06, "bandpass", 1200); }
   });
   el.speedBtn.addEventListener("click", function(){
     ensureAudio();
-    // Normal -> Chill -> Turbo, so one tap from the default is gentler.
     speedIdx = (speedIdx + SPEEDS.length - 1) % SPEEDS.length;
     var name = SPEEDS[speedIdx].name;
     el.speedBtn.textContent = "Speed: " + name;
     el.speedBtn.setAttribute("aria-label", "Game speed: " + name + ". Activate to change speed.");
-    tone(660 + speedIdx * 160, .12, "sine", .1);
+    tone(520 + speedIdx * 130, .12, "sine", .08);
   });
   document.addEventListener("visibilitychange", function(){
     if(document.hidden && state === "playing") pause();

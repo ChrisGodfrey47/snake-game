@@ -1,12 +1,14 @@
 # Snake Game
 
-A level-based Snake game designed to feel more rewarding with each level.
+A realistic, level-based Snake game designed to feel more rewarding with
+each level.
 
-Eat 5 orbs to level up. Each level brings a new colour theme, a faster
-snake, a confetti celebration, and obstacle blocks from level 3. Chain quick
-bites for combo multipliers up to ×5, fill the dopamine meter to trigger
-Fever Mode (double points and a rainbow snake), and grab timed golden orbs
-worth 50 points.
+Hunt 5 field mice to level up. The scale-textured snake flicks its forked
+tongue, lunges, and swallows prey whole — the bulge works its way down its
+body — then sheds its skin as it moves through eight painted habitats, from
+temperate forest and desert dunes to a night marsh. Chain quick catches for
+combo multipliers up to ×5, fill the meter to trigger Hunt Mode, and catch
+the rare golden frog worth 50 points.
 
 ## Controls
 
