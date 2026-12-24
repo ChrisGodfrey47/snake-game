@@ -168,6 +168,17 @@
     -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
   }
   #boostBtn.held{transform:scale(.92);box-shadow:0 4px 14px rgba(255,160,40,.55),0 0 34px rgba(255,190,60,.65),inset 0 -3px 8px rgba(0,0,0,.25)}
+  .pedals{display:flex;flex-direction:column;gap:12px;align-items:center;flex:none}
+  #brakeBtn{
+    width:84px;height:84px;border-radius:50%;flex:none;
+    border:1.5px solid color-mix(in srgb,#4dd8ff 60%,transparent);
+    background:radial-gradient(circle at 35% 28%,#d8f6ff,#4dd8ff 62%,#1f7fe0);
+    color:#04263a;font-weight:800;font-size:14px;letter-spacing:.06em;
+    box-shadow:0 8px 24px rgba(60,180,255,.32),inset 0 -5px 10px rgba(0,0,0,.22),inset 0 3px 6px rgba(255,255,255,.5);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+  }
+  #brakeBtn.held{transform:scale(.92);box-shadow:0 4px 14px rgba(60,180,255,.55),0 0 34px rgba(90,200,255,.7),inset 0 -3px 8px rgba(0,0,0,.25)}
   .stick-hint{color:var(--muted);font-weight:700;font-size:13px;margin:10px 0 0;text-align:center;display:none}
   @media (max-width:780px), (pointer:coarse){ .stick-hint{display:block} }
 
@@ -200,11 +211,13 @@
     .board-col{order:3}
     .how{order:4}
     .how .keys{display:none}
-    .stick-wrap{margin-top:12px;gap:20px}
-    #stick{width:164px;height:164px}
-    #boostBtn{width:88px;height:88px}
+    .stick-wrap{margin-top:8px;gap:20px}
+    #stick{width:152px;height:152px}
+    .pedals{gap:8px}
+    #boostBtn{width:76px;height:76px}
+    #brakeBtn{width:68px;height:68px}
   }
-  @media (max-width:360px){ .btn{font-size:11px} #boostBtn{width:78px;height:78px;font-size:13px} }
+  @media (max-width:360px){ .btn{font-size:11px} #stick{width:144px;height:144px} #boostBtn{width:72px;height:72px;font-size:13px} #brakeBtn{width:64px;height:64px;font-size:12px} }
   @media (prefers-reduced-motion: reduce){
     .meter-card.fever .meter-fill{animation:none}
     .banner{transition:opacity .1s}
@@ -217,7 +230,7 @@
   <div class="top">
     <div>
       <h1>Eat. Grow.<br> <span class="pop">Go fever.</span></h1>
-      <p class="sub">A 360° snake with real momentum — drift through turns, boost for combos, skim walls for near-miss bonuses, and chase the glow through eight neon worlds.</p>
+      <p class="sub">A 360° snake with real momentum — drift through turns, boost for combos, brake out of corners, skim walls for near-miss bonuses, and chase the glow through eight neon worlds.</p>
     </div>
     <div class="controls">
       <button class="btn primary" id="playBtn" type="button">▶ Play</button>
@@ -230,14 +243,14 @@
   <div class="layout">
     <div class="board-col">
       <div class="board-wrap">
-        <canvas id="game" width="840" height="840" aria-label="Snake game board. Drag to steer in any direction, point with your mouse, or use arrow keys, WASD, and Q and E to turn. Hold Shift to boost."></canvas>
+        <canvas id="game" width="840" height="840" aria-label="Snake game board. Drag to steer in any direction, point with your mouse, or use arrow keys, WASD, and Q and E to turn. Hold Shift to boost, hold B or the right mouse button to brake and turn tight."></canvas>
         <div class="banner" id="banner" aria-live="polite">
           <div class="lvl" id="bannerLvl">Level 2</div>
           <div class="theme" id="bannerTheme">Ultraviolet</div>
         </div>
         <div class="overlay" id="overlay">
           <p class="big" id="overlayTitle">Ready to <span class="pop">glow?</span></p>
-          <p id="overlayText">Steer in any direction — drag on the board, use the thumb stick, point with your mouse, or use the arrow keys. The snake has momentum, so it drifts: turn early, boost hard, and grab 5 orbs to level up. Chain quick grabs and fill the dopamine meter for Fever Mode.</p>
+          <p id="overlayText">Steer in any direction — drag on the board, use the thumb stick, point with your mouse, or use the arrow keys. The snake has momentum, so it drifts: turn early, boost hard, hold BRAKE (or B) to kill the drift and turn tight out of corners, and grab 5 orbs to level up. Chain quick grabs and fill the dopamine meter for Fever Mode.</p>
           <button class="btn primary" id="overlayBtn" type="button">Start glowing</button>
         </div>
       </div>
@@ -247,9 +260,12 @@
           <span class="tick s"></span><span class="tick w"></span>
           <div id="stickKnob"></div>
         </div>
-        <button id="boostBtn" type="button" aria-label="Hold to boost">BOOST</button>
+        <div class="pedals">
+          <button id="boostBtn" type="button" aria-label="Hold to boost">BOOST</button>
+          <button id="brakeBtn" type="button" aria-label="Hold to brake: slow down, kill the drift, and turn tight out of corners">BRAKE</button>
+        </div>
       </div>
-      <p class="stick-hint">Drag the stick — or the board — to steer, full 360°. Push to the edge, or hold BOOST, to surge.</p>
+      <p class="stick-hint">Drag the stick — or the board — to steer, full 360°. Push to the edge, or hold BOOST, to surge. Hold BRAKE to slow down and turn tight out of corners.</p>
     </div>
 
     <aside class="side">
@@ -273,12 +289,12 @@
       </div>
 
       <div class="how">
-        <p class="touch"><b>Steer</b> by dragging on the board or with the thumb stick — full 360°. Push the stick to its edge or hold <b>BOOST</b> to surge.</p>
-        <p class="keys"><b>Steer</b> by pointing or dragging with the mouse, with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> (combine two for diagonals), or fine-turn with <kbd>Q</kbd> / <kbd>E</kbd>. Hold <kbd>Shift</kbd> to <b>boost</b>. <kbd>Space</kbd> pauses.</p>
-        <p><b>Momentum:</b> the snake drifts and turns wider the faster and longer it gets — and hard turns scrub off speed. Orbs get vacuumed in when you're close.</p>
+        <p class="touch"><b>Steer</b> by dragging on the board or with the thumb stick — full 360°. Push the stick to its edge or hold <b>BOOST</b> to surge; hold <b>BRAKE</b> to slow right down and turn tight.</p>
+        <p class="keys"><b>Steer</b> by pointing or dragging with the mouse, with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> (combine two for diagonals), or fine-turn with <kbd>Q</kbd> / <kbd>E</kbd>. Hold <kbd>Shift</kbd> to <b>boost</b>; hold <kbd>B</kbd> (or the right mouse button) to <b>brake</b>. <kbd>Space</kbd> pauses.</p>
+        <p><b>Momentum:</b> the snake drifts and turns wider the faster and longer it gets — and hard turns scrub off speed. <b>Braking</b> is free and kills the drift, so you can crawl around a tight turn — but your combo clock keeps ticking. Orbs get vacuumed in when you're close.</p>
         <p><b>Combos:</b> grab again within 4 seconds to raise your multiplier, up to ×5. Skimming a wall or crystal and escaping pays a near-miss bonus.</p>
         <p><b>Levels:</b> every 5 orbs, a new neon world, a faster snake, and from level 3, crystals to avoid. Don't hit the edge, the crystals, or yourself.</p>
-        <p><b>Golden orb:</b> rare, worth 50, and it flees from you. Corner it fast.</p>
+        <p><b>Golden orb:</b> rare, worth 50, and it flees from you. Corner it fast — then brake to turn back out before the wall gets you.</p>
         <p><b>Save window:</b> about to crash, time slows for a split second — steer away and you live. Want it gentler? Tap <b>Speed</b> for Chill.</p>
       </div>
     </aside>
@@ -351,6 +367,8 @@
   var distanceTravelled = 0;
   var stamina = 100, staminaDelayUntil = 0, boosting = false;
   var boostKeys = false, boostStick = false, boostBoard = false, boostButton = false;
+  var braking = false, brakeWas = false;
+  var brakeKeys = false, brakeButton = false, brakeMouse = false;
   var timeScale = 1, slowUntil = 0, slowFactor = 1;
   var trauma = 0, danger = 0, dangerSmooth = 0;
   var nearArmed = false, nearCooldownUntil = 0, nearMisses = 0;
@@ -360,7 +378,7 @@
   var el = {};
   ["score","best","level","combo","comboStat","comboFill","meterCard","meterFill","meterPct","meterNote",
    "staminaFill","staminaPct","staminaBar","levelCount","dots","overlay","overlayTitle","overlayText","overlayBtn","playBtn",
-   "restartBtn","soundBtn","speedBtn","banner","bannerLvl","bannerTheme","stick","stickKnob","boostBtn"
+   "restartBtn","soundBtn","speedBtn","banner","bannerLvl","bannerTheme","stick","stickKnob","boostBtn","brakeBtn"
   ].forEach(function(id){ el[id] = document.getElementById(id); });
   var dotEls = el.dots.children;
 
@@ -467,6 +485,7 @@
     noise(.6, .06, "bandpass", 700, 0, 4200);
   }
   function sndNear(){ noise(.22, .09, "bandpass", 500, 0, 2800); }
+  function sndBrake(){ noise(.3, .07, "lowpass", 1500, 0, 320); tone(210, .22, "sine", .05, 0, 120); }
   function sndSave(){ tone(72, .18, "sine", .24); tone(64, .2, "sine", .2, .16); }
   function sndDie(){
     tone(320, .6, "sawtooth", .1, 0, 55);
@@ -541,7 +560,10 @@
     distanceTravelled = 0;
     stamina = 100; boosting = false;
     boostKeys = boostStick = boostBoard = boostButton = false;
+    braking = false; brakeWas = false;
+    brakeKeys = brakeButton = brakeMouse = false;
     el.boostBtn.classList.remove("held");
+    el.brakeBtn.classList.remove("held");
     timeScale = 1; slowUntil = 0; trauma = 0; danger = 0; dangerSmooth = 0;
     nearArmed = false; nearCooldownUntil = 0; nearMisses = 0;
     food = emptyPoint(200);
@@ -598,7 +620,7 @@
       el.staminaFill.style.transform = "scaleX(" + (stam / 100) + ")";
       el.staminaBar.classList.toggle("low", stam < 25);
     }
-    setText("staminaPct", stam + "%");
+    setText("staminaPct", braking ? "BRAKING" : stam + "%");
   }
 
   /* ---------- effects: sparks with gravity + bounce, rings, popups ---------- */
@@ -671,7 +693,7 @@
     graceRemaining = graceUntil ? Math.max(0, graceUntil - pausedAt) : 0;
     graceUntil = 0;
     boardDrag = null;
-    boosting = false;
+    boosting = false; braking = false;
     el.overlayTitle.innerHTML = "Paused";
     el.overlayText.textContent = "Momentum saved. The orbs aren't going anywhere.";
     el.overlayBtn.textContent = "Keep glowing";
@@ -680,7 +702,7 @@
   }
   function gameOver(){
     state = "over";
-    graceUntil = 0; boardDrag = null; boosting = false;
+    graceUntil = 0; boardDrag = null; boosting = false; braking = false;
     sndDie();
     vibrate([70, 40, 120]);
     trauma = reduced ? 0 : 1;
@@ -775,46 +797,68 @@
   function wantBoost(){
     return boostKeys || boostStick || boostBoard || boostButton;
   }
+  function wantBrake(){
+    return brakeKeys || brakeButton || brakeMouse;
+  }
   /* One physics step. Heading has angular inertia; velocity chases
      the heading with limited grip, so the snake drifts. Speed has
      thrust toward cruise, quadratic-ish drag, turn scrub, and boost.
      Longer and faster = wider turns. */
   function physics(dt, coasting){
     var t = now();
-    boosting = !coasting && wantBoost() && stamina > 0.5 && state === "playing";
+    /* Brake beats boost: it is the escape pedal, so it must always
+       answer, even on an empty boost meter. It costs no stamina —
+       the price is crawling while your combo clock ticks down. */
+    braking = !coasting && wantBrake() && state === "playing";
+    if(braking && !brakeWas){ sndBrake(); vibrate(10); }
+    brakeWas = braking;
+    boosting = !coasting && !braking && wantBoost() && stamina > 0.5 && state === "playing";
     if(boosting){
       stamina = Math.max(0, stamina - 34 * dt);
       staminaDelayUntil = t + 650;
       if(stamina <= 0.5) boosting = false;
-    } else if(t > staminaDelayUntil && state === "playing"){
+    } else if(!braking && t > staminaDelayUntil && state === "playing"){
       stamina = Math.min(100, stamina + 15 * dt);
     }
 
-    // --- steering: angular spring with inertia ---
+    // --- steering: angular spring, now with far less inertia ---
     var err = wrapAngle(targetAngle - headingRaw);
-    var lengthFactor = 1 + Math.max(0, snakeLength - START_LENGTH) / 900;
-    var speedFactor = 1 + Math.max(0, speedNow - 200) / 700;
-    var maxTurn = 6.6 / (lengthFactor * speedFactor);
-    if(boosting) maxTurn *= 0.78;               // committed at speed
+    var lengthFactor = 1 + Math.max(0, snakeLength - START_LENGTH) / 1500;
+    var speedFactor = 1 + Math.max(0, speedNow - 200) / 1200;
+    var maxTurn = 7.9 / (lengthFactor * speedFactor);
+    if(boosting) maxTurn *= 0.88;               // still committed at speed, less so
+    if(braking) maxTurn *= 1.45;                // tight, deliberate cornering
+    if(Math.abs(err) > 1.2) maxTurn *= 1 + Math.min(0.3, (Math.abs(err) - 1.2) * 0.18); // reversal assist: turning back out bites harder
     if(graceUntil) maxTurn *= 1.9;              // desperate save swerve
     if(feverActive()) maxTurn *= 1.12;
-    var desiredAngVel = clamp(err * 16, -maxTurn, maxTurn);
-    angVel += (desiredAngVel - angVel) * (1 - Math.exp(-dt * 30));
+    maxTurn = Math.min(maxTurn, 13);
+    var desiredAngVel = clamp(err * 20, -maxTurn, maxTurn);
+    angVel += (desiredAngVel - angVel) * (1 - Math.exp(-dt * (braking ? 38 : 34)));
     headingRaw = wrapAngle(headingRaw + angVel * dt);
     heading = quantize(headingRaw);
 
-    // --- speed: thrust, drag, scrub, boost ---
+    // --- speed: thrust, drag, scrub, boost, brake ---
     var cruise = cruiseSpeed() * (coasting ? 0.45 : 1);
-    var accel = (cruise - speedNow) * 3.6;                 // thrust vs drag equilibrium
-    accel -= Math.abs(angVel) * speedNow * 0.055;          // hard turns scrub speed
-    if(boosting) accel += 760;                             // boost thrust
-    if(graceUntil) accel -= speedNow * 1.4;                // braking in the save window
+    var accel;
+    if(braking){
+      // haul down to a crawl, fast: from full boost this sheds
+      // most of the speed in about a quarter of a second
+      var brakeFloor = Math.max(72, cruise * 0.42);
+      accel = (brakeFloor - speedNow) * 7.5 - Math.abs(angVel) * speedNow * 0.04;
+    } else {
+      accel = (cruise - speedNow) * 3.9;                 // thrust vs drag equilibrium
+      accel -= Math.abs(angVel) * speedNow * 0.085;      // hard turns scrub speed
+      if(boosting) accel += 760;                         // boost thrust
+      if(graceUntil) accel -= speedNow * 1.4;            // braking in the save window
+    }
     speedNow = clamp(speedNow + accel * dt, 0, 560);
 
     // --- grip: velocity direction lags heading -> drift ---
-    var grip = feverActive() ? 15 : 12;
-    if(boosting) grip = 8.5;                               // slides more under boost
-    if(graceUntil) grip = 17;                              // tyres bite for the save
+    var grip = feverActive() ? 18 : 16;
+    if(boosting) grip = 11.5;                              // slides more under boost
+    if(Math.abs(err) > 1.2) grip += 4;                     // reversal: velocity follows the turn back
+    if(braking) grip = 26;                                 // drift killed: go where you point
+    if(graceUntil) grip = Math.max(grip, 20);              // tyres bite for the save
     velAngle = wrapAngle(velAngle + wrapAngle(heading - velAngle) * (1 - Math.exp(-dt * grip)));
 
     // smooth growth toward target length
@@ -872,6 +916,16 @@
       }
     }
 
+    // brake skid sparks, kicked sideways off the head
+    if(braking && state === "playing" && !reduced && particles.length < 240 && speedNow > 60){
+      var side = Math.random() < .5 ? 1 : -1;
+      particles.push({x:head.x - Math.cos(velAngle)*10, y:head.y - Math.sin(velAngle)*10,
+        vx:-Math.cos(velAngle)*70 + Math.cos(velAngle + side*1.57)*55 + (Math.random()-.5)*40,
+        vy:-Math.sin(velAngle)*70 + Math.sin(velAngle + side*1.57)*55 + (Math.random()-.5)*40,
+        life:0, ttl:.32, size:2.6 + Math.random()*2.4,
+        color:Math.random() < .6 ? "#8be9ff" : "#ffffff",
+        type:"spark", rot:Math.random()*6.28, spin:(Math.random()-.5)*10});
+    }
     // boost / fever trail glow
     if((boosting || feverActive()) && state === "playing" && !reduced && particles.length < 240){
       particles.push({x:head.x - Math.cos(velAngle)*14, y:head.y - Math.sin(velAngle)*14,
@@ -893,9 +947,9 @@
       var p = trail[i];
       acc += Math.hypot(p.x - px, p.y - py);
       if(acc > snakeLength) break;
-      if(acc > 112 && (i & 1) === 0){
+      if(acc > 100 && (i & 1) === 0){
         var dx = x - p.x, dy = y - p.y;
-        if(dx * dx + dy * dy < 20 * 20) return true;
+        if(dx * dx + dy * dy < 16 * 16) return true;
       }
       px = p.x; py = p.y;
     }
@@ -914,8 +968,8 @@
           var p = trail[i];
           acc += Math.hypot(p.x - px, p.y - py);
           if(acc > snakeLength) break;
-          if(acc > 112 && (i & 1) === 0){
-            var d = Math.hypot(head.x - p.x, head.y - p.y) - 20;
+          if(acc > 100 && (i & 1) === 0){
+            var d = Math.hypot(head.x - p.x, head.y - p.y) - 16;
             if(d < selfC) selfC = d;
           }
           px = p.x; py = p.y;
@@ -994,10 +1048,10 @@
       golden.x += golden.vx * dt;
       golden.y += golden.vy * dt;
       // bounce off the walls like a billiard ball
-      if(golden.x < 44){ golden.x = 44; golden.vx = Math.abs(golden.vx) * .82; }
-      if(golden.x > SIZE - 44){ golden.x = SIZE - 44; golden.vx = -Math.abs(golden.vx) * .82; }
-      if(golden.y < 44){ golden.y = 44; golden.vy = Math.abs(golden.vy) * .82; }
-      if(golden.y > SIZE - 44){ golden.y = SIZE - 44; golden.vy = -Math.abs(golden.vy) * .82; }
+      if(golden.x < 50){ golden.x = 50; golden.vx = Math.abs(golden.vx) * .82; }
+      if(golden.x > SIZE - 50){ golden.x = SIZE - 50; golden.vx = -Math.abs(golden.vx) * .82; }
+      if(golden.y < 50){ golden.y = 50; golden.vy = Math.abs(golden.vy) * .82; }
+      if(golden.y > SIZE - 50){ golden.y = SIZE - 50; golden.vy = -Math.abs(golden.vy) * .82; }
       if(blocks.length && distToBlocks(golden.x, golden.y) < 30){
         golden.vx *= -0.7; golden.vy *= -0.7;
         golden.x += golden.vx * dt * 3;
@@ -1209,6 +1263,19 @@
     ctx.bezierCurveTo(-17, 11, -9, 17, 1, 15.5);
     ctx.bezierCurveTo(11, 14, 19, 8, 21, 0);
     ctx.closePath(); ctx.fill();
+
+    // brake light flares at the back of the head while braking
+    if(braking){
+      ctx.globalCompositeOperation = "lighter";
+      var bl = ctx.createRadialGradient(-16, 0, 0, -16, 0, 20);
+      bl.addColorStop(0, "rgba(255,70,80,.95)");
+      bl.addColorStop(1, "rgba(255,70,80,0)");
+      ctx.fillStyle = bl;
+      ctx.beginPath(); ctx.arc(-16, 0, 20, 0, 6.29); ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#ff4650";
+      ctx.beginPath(); ctx.ellipse(-16.5, 0, 3.2, 6.5, 0, 0, 6.29); ctx.fill();
+    }
 
     // open mouth wedge near an orb
     if(open > 0.04){
@@ -1582,7 +1649,7 @@
       if(t < startDelayUntil){
         // brief launch window: steering live, snake eases in
         var err = wrapAngle(targetAngle - headingRaw);
-        headingRaw = wrapAngle(headingRaw + clamp(err * 16, -6.6, 6.6) * dt);
+        headingRaw = wrapAngle(headingRaw + clamp(err * 20, -7.9, 7.9) * dt);
         heading = quantize(headingRaw);
         velAngle = heading;
         speedNow += (cruiseSpeed() * .85 - speedNow) * (1 - Math.exp(-dt * 6));
@@ -1673,6 +1740,13 @@
   document.addEventListener("keydown", function(e){
     var key = e.key.toLowerCase();
     if(e.key === "Shift"){ boostKeys = true; return; }
+    if(key === "b"){
+      e.preventDefault();
+      ensureAudio();
+      if(state === "idle" || state === "over") start();
+      brakeKeys = true;
+      return;
+    }
     if(KEYDIRS[key]){
       e.preventDefault();
       ensureAudio();
@@ -1694,13 +1768,14 @@
   document.addEventListener("keyup", function(e){
     var key = e.key.toLowerCase();
     if(e.key === "Shift"){ boostKeys = false; return; }
+    if(key === "b"){ brakeKeys = false; return; }
     if(KEYDIRS[key]){
       heldKeys[key] = false;
       if(state === "playing") applyHeldKeys();
     }
     if(key === "q" || key === "e") heldTurn[key] = false;
   });
-  window.addEventListener("blur", function(){ heldKeys = {}; heldTurn = {q:false, e:false}; boostKeys = false; });
+  window.addEventListener("blur", function(){ heldKeys = {}; heldTurn = {q:false, e:false}; boostKeys = false; brakeKeys = false; brakeMouse = false; });
 
   /* ---------- input: board (touch drag + mouse) ---------- */
   var canvasRect = null, stickRect = null;
@@ -1723,6 +1798,7 @@
   canvas.addEventListener("pointerdown", function(e){
     ensureAudio();
     canvasRect = canvas.getBoundingClientRect();
+    if(e.button === 2){ brakeMouse = true; e.preventDefault(); return; }
     if(state !== "playing" && state !== "celebrating") return;
     e.preventDefault();
     var p = boardPoint(e);
@@ -1740,7 +1816,7 @@
       boardDrag.dy = len ? dy / len * clampLen : 0;
       boostBoard = len > 105;               // drag far = surge
       if(len > 7) setTargetAngle(Math.atan2(dy, dx), true);
-    } else if(e.pointerType === "mouse" && e.buttons === 0 && state === "playing"){
+    } else if(e.pointerType === "mouse" && (e.buttons === 0 || brakeMouse) && state === "playing"){
       var q = boardPoint(freshest(e));
       var mx = q.x - head.x, my = q.y - head.y;
       if(mx * mx + my * my > 20 * 20) setTargetAngle(Math.atan2(my, mx), false);
@@ -1756,8 +1832,10 @@
   canvas.addEventListener("pointerup", endBoardDrag);
   canvas.addEventListener("pointercancel", endBoardDrag);
   canvas.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  window.addEventListener("pointerup", function(e){ if(e.button === 2) brakeMouse = false; });
+  window.addEventListener("pointercancel", function(){ brakeMouse = false; });
 
-  /* ---------- input: thumb stick + boost button ---------- */
+  /* ---------- input: thumb stick + boost/brake pedals ---------- */
   var stickPointerId = null;
   function stickSteer(e){
     if(!stickRect) stickRect = el.stick.getBoundingClientRect();
@@ -1807,10 +1885,10 @@
     e.preventDefault();
     ensureAudio();
     boostPointerId = e.pointerId;
+    if(state === "idle" || state === "over") start();
     boostButton = true;
     el.boostBtn.classList.add("held");
     try{ el.boostBtn.setPointerCapture(e.pointerId); }catch(err){}
-    if(state === "idle" || state === "over") start();
   });
   function endBoost(e){
     if(e.pointerId !== boostPointerId) return;
@@ -1821,6 +1899,26 @@
   el.boostBtn.addEventListener("pointerup", endBoost);
   el.boostBtn.addEventListener("pointercancel", endBoost);
   el.boostBtn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  var brakePointerId = null;
+  el.brakeBtn.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    ensureAudio();
+    brakePointerId = e.pointerId;
+    if(state === "idle" || state === "over") start();
+    brakeButton = true;
+    el.brakeBtn.classList.add("held");
+    try{ el.brakeBtn.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  function endBrake(e){
+    if(e.pointerId !== brakePointerId) return;
+    brakePointerId = null;
+    brakeButton = false;
+    el.brakeBtn.classList.remove("held");
+  }
+  el.brakeBtn.addEventListener("pointerup", endBrake);
+  el.brakeBtn.addEventListener("pointercancel", endBrake);
+  el.brakeBtn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 
   /* ---------- buttons ---------- */
   el.playBtn.addEventListener("click", function(){

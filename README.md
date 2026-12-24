@@ -7,7 +7,10 @@ Eat 5 glowing orbs to level up through eight neon worlds. The snake has
 momentum: it drifts through turns, turns wider the faster and longer it
 gets, and scrubs speed on hard turns. Boost with stamina (Shift, the BOOST
 button, or push the stick/drag to the edge) — grip drops while boosting, so
-speed is a risk. Orbs vacuum in when close, the golden orb flees and
+speed is a risk. Brake (the BRAKE pedal, hold B, or right mouse button) to
+shed speed, kill drift and tighten your turn to escape corners — it is
+free to use, but your combo clock keeps ticking. Orbs vacuum in when
+close, the golden orb flees and
 bounces off walls, and skimming hazards earns near-miss bonuses. Chain
 quick bites for combo multipliers up to ×5 and fill the dopamine meter to
 trigger Fever Mode.
