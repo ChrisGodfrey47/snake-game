@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Snake Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#22c55e; --accent2:#ff5a76;
+    --bg:#eef6f0; --ink:#14231b; --muted:#5a6f62; --panel:#ffffff; --line:#d8e6dc;
+    --shadow:0 18px 45px rgba(20,60,40,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0a120e; --ink:#eef7f0; --muted:#9db8a8; --panel:#132019; --line:#24382c; --shadow:0 18px 45px rgba(0,0,0,.5); }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    transition:background .6s ease;
+    overscroll-behavior:none;
+  }
+  button{font:inherit;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 28px}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(28px,5vw,44px);line-height:1.02;margin:0;letter-spacing:.2px}
+  h1 .pop{color:var(--accent);transition:color .5s}
+  .sub{color:var(--muted);font-weight:700;margin:6px 0 0;font-size:15px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    border:2px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:999px;padding:9px 18px;font-weight:900;font-size:15px;
+    transition:transform .12s ease,border-color .2s;
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn:active{transform:scale(.96)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#08130c;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 45%,transparent)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+  @media (max-width:780px){ .layout{grid-template-columns:1fr} }
+  .board-wrap{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);line-height:0}
+  canvas#game{
+    width:100%;height:auto;display:block;background:#102a22;cursor:crosshair;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+    overscroll-behavior:contain;
+  }
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;line-height:1.35;color:#fff;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,.42),rgba(0,0,0,.62));
+    transition:opacity .25s ease;
+  }
+  .overlay.hidden{opacity:0;pointer-events:none}
+  .overlay .big{font-family:"Fredoka",sans-serif;font-size:clamp(34px,7vw,56px);font-weight:700;margin:0;text-shadow:0 4px 24px rgba(0,0,0,.45)}
+  .overlay p{font-weight:800;margin:10px 0 18px;max-width:420px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+  .overlay .btn{font-size:18px;padding:13px 34px}
+  .banner{
+    position:absolute;left:0;right:0;top:16%;text-align:center;pointer-events:none;line-height:1.15;
+    opacity:0;transform:scale(.8);transition:opacity .18s ease,transform .18s cubic-bezier(.2,1.6,.4,1);
+  }
+  .banner.show{opacity:1;transform:scale(1)}
+  .banner .lvl{font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(36px,8vw,64px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25),0 10px 34px rgba(0,0,0,.5)}
+  .banner .theme{font-weight:900;font-size:clamp(15px,3vw,20px);color:#ffe98a;text-shadow:0 2px 12px rgba(0,0,0,.7);letter-spacing:.14em;text-transform:uppercase}
+  .side{display:flex;flex-direction:column;gap:14px}
+  @media (max-width:780px){ .side{order:-1} }
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:780px){ .stats{grid-template-columns:repeat(4,1fr)} }
+  @media (max-width:440px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stat{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+  .stat .label{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .stat .value{font-family:"Fredoka",sans-serif;font-size:28px;font-weight:700;line-height:1.15}
+  .stat.combo-hot .value{color:var(--accent2)}
+  .meter-card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px}
+  .meter-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:900}
+  .meter-head .name{font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .meter-head .pct{font-family:"Fredoka",sans-serif;font-size:20px}
+  .meter{height:18px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:8px}
+  .meter-fill{
+    height:100%;width:100%;border-radius:999px;
+    background:linear-gradient(90deg,var(--accent),#facc15,var(--accent2));
+    transform:scaleX(0);transform-origin:left center;
+    transition:transform .12s linear;
+  }
+  .meter-card.fever{border-color:#facc15;box-shadow:0 0 0 3px rgba(250,204,21,.35),0 10px 30px rgba(250,204,21,.25)}
+  .meter-card.fever .meter-fill{background:linear-gradient(90deg,#f472b6,#facc15,#4ade80,#38bdf8,#a78bfa);background-size:200% 100%;animation:slide 1s linear infinite}
+  @keyframes slide{to{background-position:200% 0}}
+  .meter-note{color:var(--muted);font-size:13px;font-weight:700;margin:8px 0 0}
+  .meter-card.fever .meter-note{color:#d97706}
+  .dots{display:flex;gap:7px;margin-top:10px}
+  .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:transparent;transition:all .2s}
+  .dot.on{background:var(--accent2);border-color:var(--accent2);transform:scale(1.15)}
+  .how{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px;font-size:14px;font-weight:700;color:var(--muted);line-height:1.55}
+  .how b{color:var(--ink)}
+  .how p{margin:0 0 8px}.how p:last-child{margin:0}
+  .how .touch{display:none}
+  kbd{background:color-mix(in srgb,var(--ink) 9%,transparent);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:900;color:var(--ink)}
+
+  /* Thumb stick: shown on touch screens (and narrow windows). Dragging it
+     in any direction sets the snake's heading — full 360°. */
+  .stick-wrap{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:16px}
+  @media (max-width:780px), (pointer:coarse){
+    .stick-wrap{display:flex}
+    .how .touch{display:block}
+  }
+  #stick{
+    position:relative;width:172px;height:172px;border-radius:50%;
+    background:var(--panel);border:2px solid var(--line);
+    box-shadow:inset 0 2px 14px rgba(0,0,0,.08);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+    overscroll-behavior:contain;
+  }
+  #stick::before{
+    content:"";position:absolute;inset:36px;border-radius:50%;
+    border:2px dashed var(--line);
+  }
+  #stick .tick{
+    position:absolute;width:7px;height:7px;border-radius:50%;
+    background:var(--muted);opacity:.55;transform:translate(-50%,-50%);
+  }
+  #stick .tick.n{left:50%;top:13px} #stick .tick.s{left:50%;bottom:6px}
+  #stick .tick.w{left:13px;top:50%} #stick .tick.e{right:6px;top:50%}
+  #stickKnob{
+    position:absolute;left:50%;top:50%;width:68px;height:68px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 55%,#fff),var(--accent) 72%);
+    box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 -3px 8px rgba(0,0,0,.18);
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+  }
+  #stick.released #stickKnob{transition:transform .18s ease}
+  .stick-hint{color:var(--muted);font-weight:800;font-size:13px;margin:0;text-align:center}
+
+  @media (max-width:780px){
+    .wrap{padding:12px 12px 24px}
+    .top{gap:10px;margin-bottom:10px}
+    h1{font-size:25px}
+    h1 br{display:none}
+    .sub{display:none}
+    .controls{flex-wrap:nowrap;width:100%}
+    .controls .btn{flex:1 1 0;min-width:0;padding:7px 4px;min-height:42px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #playBtn{flex-grow:.8}
+    #soundBtn{flex-grow:1.05}
+    #speedBtn{flex-grow:1.45;font-size:12px}
+    .layout{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+    .side{display:contents}
+    .stats{order:1;gap:7px;grid-template-columns:repeat(4,1fr)}
+    .stat{padding:6px 9px;border-radius:12px}
+    .stat .label{font-size:10px}
+    .stat .value{font-size:21px}
+    .meter-card{order:2;padding:9px 12px;border-radius:12px}
+    .meter{height:14px;margin-top:5px}
+    .meter-note{display:none}
+    .meter-head .pct{font-size:16px}
+    .meter-card .meter-head{margin-top:0 !important}
+    .meter-card .meter-head:nth-of-type(3){margin-top:7px !important}
+    .dots{margin-top:6px;gap:6px}
+    .dot{width:14px;height:14px}
+    .board-col{order:3}
+    .how{order:4}
+    .how .keys{display:none}
+    .stick-wrap{margin-top:12px}
+    #stick{width:164px;height:164px}
+  }
+  @media (max-width:360px){ .btn{font-size:11px} }
+  @media (prefers-reduced-motion: reduce){
+    .meter-card.fever .meter-fill{animation:none}
+    .banner{transition:opacity .1s}
+    #stick.released #stickKnob{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Eat. Level up.<br> <span class="pop">Feel the rush.</span></h1>
+      <p class="sub">Now with full 360° steering. Every level changes the colours, speeds things up, and pays out bigger.</p>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="playBtn" type="button">▶ Play</button>
+      <button class="btn" id="restartBtn" type="button">↻ Restart</button>
+      <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound: On</button>
+      <button class="btn" id="speedBtn" type="button" aria-label="Game speed: Normal. Activate to change speed.">Speed: Normal</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="board-col">
+      <div class="board-wrap">
+        <canvas id="game" width="840" height="840" aria-label="Snake game board. Drag to steer in any direction, point with your mouse, or use arrow keys, WASD, and Q and E to turn."></canvas>
+        <div class="banner" id="banner" aria-live="polite">
+          <div class="lvl" id="bannerLvl">Level 2!</div>
+          <div class="theme" id="bannerTheme">Citrus Pop</div>
+        </div>
+        <div class="overlay" id="overlay">
+          <p class="big" id="overlayTitle">Ready?</p>
+          <p id="overlayText">Steer in any direction — drag on the board, use the thumb stick, point with your mouse, or use the arrow keys. Eat 5 orbs to level up, chain quick bites for combos, and fill the dopamine meter for Fever Mode.</p>
+          <button class="btn primary" id="overlayBtn" type="button">Start playing</button>
+        </div>
+      </div>
+      <div class="stick-wrap">
+        <div id="stick" aria-hidden="true">
+          <span class="tick n"></span><span class="tick e"></span>
+          <span class="tick s"></span><span class="tick w"></span>
+          <div id="stickKnob"></div>
+        </div>
+        <p class="stick-hint">Drag the stick — or drag on the board — to steer, full 360°</p>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="stats">
+        <div class="stat"><div class="label">Score</div><div class="value" id="score">0</div></div>
+        <div class="stat"><div class="label">Best</div><div class="value" id="best">0</div></div>
+        <div class="stat"><div class="label">Level</div><div class="value" id="level">1</div></div>
+        <div class="stat" id="comboStat"><div class="label">Combo</div><div class="value" id="combo">×1</div></div>
+      </div>
+
+      <div class="meter-card" id="meterCard">
+        <div class="meter-head"><span class="name">Dopamine</span><span class="pct" id="meterPct">0%</span></div>
+        <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+        <p class="meter-note" id="meterNote">Fill it to trigger Fever Mode — double points, rainbow snake.</p>
+        <div class="meter-head" style="margin-top:14px"><span class="name">Next level</span><span class="pct" id="levelCount">0 / 5</span></div>
+        <div class="dots" id="dots" aria-hidden="true">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+
+      <div class="how">
+        <p class="touch"><b>Steer</b> by dragging on the board or with the thumb stick — the snake turns smoothly toward your thumb, in any of 360°.</p>
+        <p class="keys"><b>Steer</b> by pointing or dragging with the mouse, with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> (combine two for diagonals), or fine-turn with <kbd>Q</kbd> / <kbd>E</kbd>. <kbd>Space</kbd> pauses.</p>
+        <p><b>Combos:</b> eat again within 4 seconds to raise your multiplier, up to ×5.</p>
+        <p><b>Levels:</b> every 5 orbs — new colours, faster snake, and from level 3, blocks appear. Don't hit the walls, the blocks, or yourself.</p>
+        <p><b>Golden orb:</b> worth 50 and a big dopamine hit — but it disappears fast.</p>
+        <p><b>Comfort:</b> heading moves in tiny 3° steps (120 directions), and a split-second save window lets you steer away from a crash. Want it gentler? Tap <b>Speed</b> for Chill.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* 360° steering, digitised: the heading only ever takes values in
+     3° steps — 120 possible directions. That reads as smooth analog
+     turning to the eye, but every calculation stays small and cheap:
+     one angle, one trail of points, no physics engine. */
+  var SIZE = 840, CELL = 40, GRID = 21;
+  var ANGLE_STEP = Math.PI / 60;          // 3 degrees
+  var HEAD_R = 17;
+  var START_LENGTH = 124, GROW_PER_ORB = 38;
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var THEMES = [
+    {name:"Mint Fresh",   bg1:"#0e2a20", bg2:"#17452f", snake:"#4ade80", snake2:"#16a34a", food:"#ff5a76", accent:"#22c55e"},
+    {name:"Citrus Pop",   bg1:"#2c2107", bg2:"#4a3608", snake:"#fde047", snake2:"#eab308", food:"#fb923c", accent:"#eab308"},
+    {name:"Berry Blast",  bg1:"#2b1035", bg2:"#471a5c", snake:"#f0abfc", snake2:"#c026d3", food:"#38bdf8", accent:"#d946ef"},
+    {name:"Ocean Rush",   bg1:"#062a36", bg2:"#0a4557", snake:"#67e8f9", snake2:"#0891b2", food:"#facc15", accent:"#06b6d4"},
+    {name:"Sunset Rush",  bg1:"#38151f", bg2:"#5c1f2e", snake:"#fda4af", snake2:"#e11d48", food:"#fbbf24", accent:"#f43f5e"},
+    {name:"Grape Soda",   bg1:"#1e1b4b", bg2:"#312e81", snake:"#c4b5fd", snake2:"#7c3aed", food:"#34d399", accent:"#8b5cf6"},
+    {name:"Golden Hour",  bg1:"#332106", bg2:"#57400a", snake:"#fcd34d", snake2:"#d97706", food:"#f472b6", accent:"#f59e0b"},
+    {name:"Cosmic Neon",  bg1:"#0b1026", bg2:"#1c2450", snake:"#a5b4fc", snake2:"#4f46e5", food:"#4ade80", accent:"#6366f1"}
+  ];
+  var PRAISE = ["Nice!","Juicy!","Smooth!","On a roll!","On fire!","Unstoppable!","Legendary!"];
+  // Speeds in board pixels per second.
+  var SPEEDS = [
+    {name:"Chill",  base:168, step:7,  max:252},
+    {name:"Normal", base:208, step:9,  max:332},
+    {name:"Turbo",  base:252, step:10, max:392}
+  ];
+
+  var state = "idle"; // idle | playing | paused | celebrating | over
+  var head, trail, trailLen, snakeLength;
+  var heading, headingRaw, targetAngle;   // heading is snapped to ANGLE_STEP
+  var food, golden, goldenUntil, blocks;
+  var score, best = 0, level, foodsInLevel, totalFoods, combo, maxCombo, lastEatAt;
+  var dopamine, feverUntil, lastFrame, shake, celebrateUntil;
+  var startDelayUntil = 0, graceUntil = 0, graceCooldownUntil = 0;
+  var pausedAt = 0, graceRemaining = 0;
+  var speedIdx = 1;
+  var particles = [], floaters = [];
+  var soundOn = true, audioCtx = null;
+  var boardDrag = null;   // {id, ox, oy, dx, dy} floating stick on the board
+
+  var el = {};
+  ["score","best","level","combo","comboStat","meterCard","meterFill","meterPct","meterNote",
+   "levelCount","dots","overlay","overlayTitle","overlayText","overlayBtn","playBtn",
+   "restartBtn","soundBtn","speedBtn","banner","bannerLvl","bannerTheme","stick","stickKnob"
+  ].forEach(function(id){ el[id] = document.getElementById(id); });
+  var dotEls = el.dots.children;
+
+  function theme(){ return THEMES[(level - 1) % THEMES.length]; }
+  function now(){ return performance.now(); }
+  function feverActive(){ return now() < feverUntil; }
+  function multiplier(){ return Math.min(5, 1 + Math.floor(combo / 3)); }
+  function speed(){
+    var s = SPEEDS[speedIdx];
+    return Math.min(s.max, s.base + (level - 1) * s.step);
+  }
+  // Turn rate scales with speed so the turning circle stays ~50px radius.
+  function turnRate(){ return Math.max(3.2, speed() / 50); }
+  function wrapAngle(a){
+    while(a > Math.PI) a -= Math.PI * 2;
+    while(a < -Math.PI) a += Math.PI * 2;
+    return a;
+  }
+  function quantize(a){ return Math.round(a / ANGLE_STEP) * ANGLE_STEP; }
+
+  /* ---------- audio ---------- */
+  function ensureAudio(){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) audioCtx = new AC();
+    }
+    if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function tone(freq, dur, type, vol, delay, slideTo){
+    if(!soundOn || !audioCtx) return;
+    var t = audioCtx.currentTime + (delay || 0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol || 0.14, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sndEat(){ var base = 440 + Math.min(combo, 12) * 45; tone(base, .14, "sine", .16); tone(base * 1.5, .18, "sine", .12, .05); }
+  function sndGolden(){ [880,1174,1568,2093].forEach(function(f,i){ tone(f,.22,"triangle",.15,i*.06); }); }
+  function sndLevel(){ [523,659,784,1046,1318].forEach(function(f,i){ tone(f,.3,"triangle",.16,i*.09); }); }
+  function sndFever(){ tone(300,.55,"sawtooth",.07,0,1400); [784,988,1175,1568].forEach(function(f,i){ tone(f,.25,"square",.05,.12+i*.08); }); }
+  function sndDie(){ tone(420,.6,"sawtooth",.1,0,90); }
+
+  /* ---------- placement ---------- */
+  function distToBlocks(x, y){
+    var bestD = Infinity;
+    for(var i = 0; i < blocks.length; i++){
+      var b = blocks[i];
+      var dx = Math.max(b.x * CELL - x, 0, x - (b.x + 1) * CELL);
+      var dy = Math.max(b.y * CELL - y, 0, y - (b.y + 1) * CELL);
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if(d < bestD) bestD = d;
+    }
+    return bestD;
+  }
+  function emptyPoint(minHeadDist){
+    for(var tries = 0; tries < 140; tries++){
+      var x = 52 + Math.random() * (SIZE - 104);
+      var y = 52 + Math.random() * (SIZE - 104);
+      var dh = Math.hypot(x - head.x, y - head.y);
+      if(dh < minHeadDist) continue;
+      if(distToBlocks(x, y) < 56) continue;
+      if(food && Math.hypot(x - food.x, y - food.y) < 76) continue;
+      if(golden && Math.hypot(x - golden.x, y - golden.y) < 76) continue;
+      var clear = true;
+      for(var i = 0; i < trail.length; i += 3){
+        var dx = x - trail[i].x, dy = y - trail[i].y;
+        if(dx * dx + dy * dy < 48 * 48){ clear = false; break; }
+      }
+      if(clear) return {x:x, y:y};
+    }
+    return {x:SIZE / 2, y:SIZE / 4};
+  }
+  function placeBlocks(){
+    blocks = [];
+    var count = Math.min(8, Math.max(0, level - 2) * 2);
+    for(var n = 0; n < count; n++){
+      for(var tries = 0; tries < 80; tries++){
+        var c = {x: 1 + Math.floor(Math.random() * (GRID - 2)),
+                 y: 1 + Math.floor(Math.random() * (GRID - 2))};
+        var cx = (c.x + .5) * CELL, cy = (c.y + .5) * CELL;
+        if(Math.hypot(cx - head.x, cy - head.y) < 200) continue;
+        if(food && Math.hypot(cx - food.x, cy - food.y) < 96) continue;
+        if(blocks.some(function(b){ return Math.abs(b.x - c.x) + Math.abs(b.y - c.y) < 2; })) continue;
+        var clear = true;
+        for(var i = 0; i < trail.length; i += 3){
+          var dx = cx - trail[i].x, dy = cy - trail[i].y;
+          if(dx * dx + dy * dy < 84 * 84){ clear = false; break; }
+        }
+        if(clear){ blocks.push(c); break; }
+      }
+    }
+  }
+  function reset(){
+    head = {x: SIZE / 2, y: SIZE / 2};
+    snakeLength = START_LENGTH;
+    trail = []; trailLen = 0;
+    for(var d = 0; d <= snakeLength; d += 6){
+      trail.push({x: head.x - d, y: head.y});
+      if(d > 0) trailLen += 6;
+    }
+    heading = 0; headingRaw = 0; targetAngle = 0;
+    score = 0; level = 1; foodsInLevel = 0; totalFoods = 0;
+    combo = 0; maxCombo = 0; lastEatAt = 0;
+    dopamine = 0; feverUntil = 0; golden = null; goldenUntil = 0;
+    shake = 0; graceUntil = 0; graceCooldownUntil = 0; boardDrag = null;
+    particles = []; floaters = []; blocks = []; food = null;
+    food = emptyPoint(180);
+    applyTheme(); updateHud();
+  }
+  function applyTheme(){
+    document.documentElement.style.setProperty("--accent", theme().accent);
+    document.documentElement.style.setProperty("--accent2", theme().food);
+  }
+
+  /* ---------- HUD ---------- */
+  // Cached writes only: this runs every frame, and touching the DOM
+  // unconditionally was costing frame time on phones.
+  var hudCache = {};
+  function setText(id, val){
+    val = String(val);
+    if(hudCache[id] !== val){ hudCache[id] = val; el[id].textContent = val; }
+  }
+  function updateHud(){
+    setText("score", score);
+    setText("best", best);
+    setText("level", level);
+    setText("combo", "×" + multiplier() + (combo > 1 ? "  (" + combo + " chain)" : ""));
+    var hot = combo >= 3;
+    if(hudCache.hot !== hot){ hudCache.hot = hot; el.comboStat.classList.toggle("combo-hot", hot); }
+    setText("levelCount", foodsInLevel + " / 5");
+    if(hudCache.dots !== foodsInLevel){
+      hudCache.dots = foodsInLevel;
+      for(var i = 0; i < dotEls.length; i++) dotEls[i].classList.toggle("on", i < foodsInLevel);
+    }
+    var pct = Math.round(Math.max(0, Math.min(100, dopamine)));
+    if(hudCache.pct !== pct){
+      hudCache.pct = pct;
+      el.meterFill.style.transform = "scaleX(" + (pct / 100) + ")";
+    }
+    var fever = feverActive();
+    setText("meterPct", fever ? "FEVER!" : pct + "%");
+    if(hudCache.fever !== fever){ hudCache.fever = fever; el.meterCard.classList.toggle("fever", fever); }
+    setText("meterNote", fever
+      ? "Fever Mode — double points! Keep eating!"
+      : "Fill it to trigger Fever Mode — double points, rainbow snake.");
+  }
+
+  /* ---------- effects (capped, so effects never tax the hardware) ---------- */
+  function burst(cx, cy, color, n, spd){
+    if(reduced) n = Math.min(n, 8);
+    n = Math.min(n, Math.max(0, 220 - particles.length));
+    for(var i = 0; i < n; i++){
+      var a = Math.random() * Math.PI * 2, v = (0.4 + Math.random()) * (spd || 260);
+      particles.push({x:cx, y:cy, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 60,
+        life:0, ttl:.5 + Math.random()*.6, size:3 + Math.random()*6, color:color});
+    }
+  }
+  function confetti(){
+    var colors = ["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa","#fb923c"];
+    var n = Math.min(reduced ? 14 : 90, Math.max(0, 220 - particles.length));
+    for(var i = 0; i < n; i++){
+      particles.push({x:Math.random()*SIZE, y:-10 - Math.random()*120,
+        vx:(Math.random()-.5)*90, vy:120 + Math.random()*220,
+        life:0, ttl:1.6 + Math.random(), size:4 + Math.random()*6,
+        color:colors[i % colors.length], confetti:true, rot:Math.random()*6.28});
+    }
+  }
+  function floater(cx, cy, text, color, big){
+    if(floaters.length > 7) floaters.shift();
+    floaters.push({x:cx, y:cy, text:text, color:color, life:0, ttl:1.05, big:!!big});
+  }
+
+  /* ---------- game flow ---------- */
+  function start(){
+    ensureAudio();
+    if(state === "paused"){
+      var shift = now() - pausedAt;
+      if(feverUntil) feverUntil += shift;
+      if(golden) goldenUntil += shift;
+      if(lastEatAt) lastEatAt += shift;
+      startDelayUntil += shift;
+      graceCooldownUntil += shift;
+      if(graceRemaining > 0){ graceUntil = now() + graceRemaining; graceRemaining = 0; }
+      state = "playing";
+      el.overlay.classList.add("hidden"); el.playBtn.textContent = "⏸ Pause"; return;
+    }
+    reset();
+    state = "playing";
+    // A beat to get oriented; steering during it pre-turns the snake.
+    startDelayUntil = now() + 380;
+    el.overlay.classList.add("hidden");
+    el.playBtn.textContent = "⏸ Pause";
+  }
+  function pause(){
+    if(state !== "playing") return;
+    state = "paused";
+    pausedAt = now();
+    graceRemaining = graceUntil ? Math.max(0, graceUntil - pausedAt) : 0;
+    graceUntil = 0;
+    boardDrag = null;
+    el.overlayTitle.textContent = "Paused";
+    el.overlayText.textContent = "Take a breath. The orbs aren't going anywhere.";
+    el.overlayBtn.textContent = "Keep playing";
+    el.overlay.classList.remove("hidden");
+    el.playBtn.textContent = "▶ Play";
+  }
+  function gameOver(){
+    state = "over";
+    graceUntil = 0; boardDrag = null;
+    sndDie();
+    shake = reduced ? 0 : 14;
+    burst(head.x, head.y, theme().snake, 40, 320);
+    if(score > best) best = score;
+    el.overlayTitle.textContent = "Game over";
+    el.overlayText.textContent = "Score " + score + " · Level " + level + " (" + theme().name + ") · Best combo chain " + maxCombo + " · " + totalFoods + " orbs eaten." +
+      (score >= best && score > 0 ? " That's a new best!" : "");
+    el.overlayBtn.textContent = "Play again";
+    setTimeout(function(){ if(state === "over") el.overlay.classList.remove("hidden"); }, 650);
+    el.playBtn.textContent = "▶ Play";
+    updateHud();
+  }
+  function levelUp(){
+    level++; foodsInLevel = 0;
+    applyTheme(); placeBlocks();
+    // keep orbs reachable after blocks spawn
+    if(food && distToBlocks(food.x, food.y) < 56) food = emptyPoint(120);
+    if(golden && distToBlocks(golden.x, golden.y) < 56) golden = emptyPoint(120);
+    confetti(); sndLevel();
+    el.bannerLvl.textContent = "Level " + level + "!";
+    el.bannerTheme.textContent = theme().name;
+    el.banner.classList.add("show");
+    state = "celebrating";
+    celebrateUntil = now() + 750;
+    setTimeout(function(){ el.banner.classList.remove("show"); }, 700);
+    dopamine = Math.min(100, dopamine + 20);
+    checkFever();
+    updateHud();
+  }
+  function checkFever(){
+    if(dopamine >= 100 && !feverActive()){
+      feverUntil = now() + 8000;
+      sndFever(); confetti();
+      floater(SIZE/2, SIZE/2 - 60, "FEVER MODE!", "#facc15", true);
+    }
+  }
+  function eat(pt, isGolden){
+    var t = now();
+    combo = (t - lastEatAt < 4000) ? combo + 1 : 1;
+    lastEatAt = t;
+    if(combo > maxCombo) maxCombo = combo;
+    var pts = (isGolden ? 50 : 10) * multiplier() * (feverActive() ? 2 : 1);
+    score += pts;
+    if(score > best) best = score;
+    snakeLength += GROW_PER_ORB;
+    burst(pt.x, pt.y, isGolden ? "#facc15" : theme().food, isGolden ? 42 : 24, isGolden ? 340 : 260);
+    floater(pt.x, pt.y - 14, "+" + pts, isGolden ? "#facc15" : "#ffffff", isGolden || pts >= 40);
+    if(combo >= 3 && combo % 3 === 0){
+      floater(SIZE/2, 90, PRAISE[Math.min(PRAISE.length - 1, Math.floor(combo/3) - 1)] + "  ×" + multiplier(), theme().food, true);
+    }
+    dopamine = Math.min(100, dopamine + (isGolden ? 38 : 17));
+    if(isGolden){ sndGolden(); golden = null; }
+    else {
+      sndEat();
+      totalFoods++; foodsInLevel++;
+      food = emptyPoint(0);
+      if(!golden && totalFoods % 6 === 0){
+        golden = emptyPoint(140);
+        goldenUntil = t + 6000;
+        floater(golden.x, golden.y - 26, "Golden!", "#facc15", false);
+      }
+    }
+    checkFever();
+    if(!isGolden && foodsInLevel >= 5){ updateHud(); levelUp(); return; }
+    updateHud();
+  }
+
+  /* ---------- movement ---------- */
+  // The single steering entry point for touch, mouse, and keys.
+  function setTargetAngle(a, resume){
+    if(state === "paused" && resume) start();
+    if(state !== "playing" && state !== "celebrating") return;
+    targetAngle = wrapAngle(quantize(a));
+  }
+  function turnHeading(dt, boost){
+    var delta = wrapAngle(targetAngle - headingRaw);
+    var maxTurn = turnRate() * (boost || 1) * dt;
+    if(delta > maxTurn) delta = maxTurn;
+    else if(delta < -maxTurn) delta = -maxTurn;
+    headingRaw = wrapAngle(headingRaw + delta);
+    heading = quantize(headingRaw);   // the digitised 3° step
+  }
+  function collides(x, y){
+    var m = HEAD_R - 2;
+    if(x < m || y < m || x > SIZE - m || y > SIZE - m) return true;
+    if(blocks.length && distToBlocks(x, y) < HEAD_R - 3) return true;
+    if(snakeLength < 170) return false;   // too short to reach itself
+    // Walk the trail; ignore the part near the head (the neck), check
+    // the rest. Squared distances, every other point — a few hundred
+    // cheap checks per frame at most.
+    var acc = Math.hypot(x - trail[0].x, y - trail[0].y);
+    var px = trail[0].x, py = trail[0].y;
+    for(var i = 1; i < trail.length; i++){
+      var p = trail[i];
+      acc += Math.hypot(p.x - px, p.y - py);
+      if(acc > snakeLength) break;
+      if(acc > 108 && (i & 1) === 0){
+        var dx = x - p.x, dy = y - p.y;
+        if(dx * dx + dy * dy < 20 * 20) return true;
+      }
+      px = p.x; py = p.y;
+    }
+    return false;
+  }
+  function move(dt){
+    // Sub-step so a slow frame can't tunnel through a block or the body.
+    var dist = speed() * dt;
+    var steps = Math.max(1, Math.ceil(dist / 5));
+    var stepDist = dist / steps, stepDt = dt / steps;
+    for(var s = 0; s < steps; s++){
+      turnHeading(stepDt, 1);
+      var nx = head.x + Math.cos(heading) * stepDist;
+      var ny = head.y + Math.sin(heading) * stepDist;
+      if(collides(nx, ny)){
+        if(now() >= graceCooldownUntil){
+          // Last-second save: freeze briefly while the heading swings
+          // toward wherever the player is now steering.
+          graceUntil = now() + 120;
+        } else {
+          gameOver();
+        }
+        return;
+      }
+      head.x = nx; head.y = ny;
+      trail.unshift({x:nx, y:ny});
+      trailLen += stepDist;
+      while(trail.length > 2 && trailLen > snakeLength){
+        var last = trail.pop();
+        var prev = trail[trail.length - 1];
+        trailLen -= Math.hypot(last.x - prev.x, last.y - prev.y);
+      }
+      if(golden && Math.hypot(nx - golden.x, ny - golden.y) < 36){
+        eat(golden, true);
+        if(state !== "playing") return;
+      } else if(food && Math.hypot(nx - food.x, ny - food.y) < 34){
+        eat(food, false);
+        if(state !== "playing") return;   // level-up celebration
+      }
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  function roundRect(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+  }
+  function drawOrb(pt, color, pulse, goldenOrb){
+    var r = CELL * 0.34 * pulse;
+    // Translucent halo circles instead of a fresh gradient every frame.
+    ctx.globalAlpha = .16; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 2.1, 0, 6.29); ctx.fill();
+    ctx.globalAlpha = .20;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 1.45, 0, 6.29); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.beginPath(); ctx.arc(pt.x - r*.35, pt.y - r*.4, r*.28, 0, 6.29); ctx.fill();
+    if(goldenOrb){
+      ctx.strokeStyle = "#fff7cc"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, r + 5 + Math.sin(now()/140)*2, 0, 6.29); ctx.stroke();
+    }
+  }
+  // The background only changes with the level theme, so it is painted
+  // once and blitted — repainting it every frame cost real frame time.
+  var bgCache = null, bgThemeIdx = -1;
+  function backgroundCanvas(){
+    var idx = (level - 1) % THEMES.length;
+    if(bgCache && bgThemeIdx === idx) return bgCache;
+    var th = THEMES[idx];
+    bgCache = document.createElement("canvas");
+    bgCache.width = SIZE; bgCache.height = SIZE;
+    var b = bgCache.getContext("2d");
+    var g = b.createLinearGradient(0, 0, SIZE, SIZE);
+    g.addColorStop(0, th.bg2); g.addColorStop(1, th.bg1);
+    b.fillStyle = g; b.fillRect(0, 0, SIZE, SIZE);
+    b.fillStyle = "rgba(255,255,255,.06)";
+    for(var y = 0; y < GRID; y++) for(var x = 0; x < GRID; x++){
+      b.beginPath();
+      b.arc((x + .5) * CELL, (y + .5) * CELL, 2.4, 0, 6.29);
+      b.fill();
+    }
+    bgThemeIdx = idx;
+    return bgCache;
+  }
+  // Match the backing store to the displayed size (capped at 2x) instead
+  // of always painting 840x840 and letting the browser shrink it.
+  function fitCanvas(){
+    var w = canvas.clientWidth;
+    if(!w) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var px = Math.min(960, Math.max(280, Math.round(w * dpr)));
+    if(canvas.width !== px){ canvas.width = px; canvas.height = px; }
+  }
+  // Sample the trail every ~11px into a reused pool of points.
+  var samplePool = [], sampleCount = 0;
+  function sampleBody(){
+    sampleCount = 0;
+    function emit(x, y){
+      var p = samplePool[sampleCount];
+      if(!p){ p = {x:0, y:0}; samplePool[sampleCount] = p; }
+      p.x = x; p.y = y; sampleCount++;
+    }
+    emit(head.x, head.y);
+    var acc = 0, nextAt = 11;
+    for(var i = 1; i < trail.length && nextAt <= snakeLength; i++){
+      var a = trail[i - 1], b = trail[i];
+      var seg = Math.hypot(b.x - a.x, b.y - a.y);
+      while(seg > 0 && acc + seg >= nextAt && nextAt <= snakeLength){
+        var f = (nextAt - acc) / seg;
+        emit(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
+        nextAt += 11;
+      }
+      acc += seg;
+      if(acc > snakeLength) break;
+    }
+  }
+  function draw(){
+    var th = theme(), t = now();
+    var scale = canvas.width / SIZE;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.save();
+    if(shake > 0.3){
+      ctx.translate((Math.random()-.5)*shake, (Math.random()-.5)*shake);
+      shake *= 0.86;
+    }
+    ctx.fillStyle = th.bg1; ctx.fillRect(-24, -24, SIZE + 48, SIZE + 48);
+    ctx.drawImage(backgroundCanvas(), 0, 0, SIZE, SIZE);
+
+    // blocks
+    blocks.forEach(function(b){
+      ctx.fillStyle = "rgba(0,0,0,.4)";
+      roundRect(b.x*CELL+3, b.y*CELL+5, CELL-6, CELL-6, 9); ctx.fill();
+      ctx.fillStyle = "#8b93a7";
+      roundRect(b.x*CELL+3, b.y*CELL+3, CELL-6, CELL-6, 9); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.35)";
+      roundRect(b.x*CELL+8, b.y*CELL+7, CELL-16, 8, 4); ctx.fill();
+    });
+
+    var pulse = 1 + Math.sin(t / 180) * 0.13;
+    if(food) drawOrb(food, th.food, pulse, false);
+    if(golden){
+      var left = goldenUntil - t;
+      if(left > 1200 || Math.floor(t / 160) % 2 === 0) drawOrb(golden, "#facc15", 1.08 + Math.sin(t/110)*0.12, true);
+    }
+
+    // snake body: tapered, banded segments along the trail
+    sampleBody();
+    var fever = feverActive();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if(sampleCount > 1){
+      ctx.strokeStyle = "rgba(0,0,0,.22)";
+      ctx.lineWidth = 27;
+      ctx.beginPath();
+      ctx.moveTo(samplePool[0].x, samplePool[0].y + 6);
+      for(var si = 1; si < sampleCount; si++) ctx.lineTo(samplePool[si].x, samplePool[si].y + 6);
+      ctx.stroke();
+    }
+    for(var i = sampleCount - 1; i >= 1; i--){
+      var frac = sampleCount > 1 ? i / (sampleCount - 1) : 0;
+      var r = HEAD_R - 0.5 - Math.pow(frac, 0.8) * 9.5;
+      if(fever) ctx.strokeStyle = "hsl(" + ((t/4 + i*22) % 360) + ",90%,62%)";
+      else ctx.strokeStyle = i % 2 ? th.snake2 : th.snake;
+      ctx.lineWidth = r * 2;
+      ctx.beginPath();
+      ctx.moveTo(samplePool[i].x, samplePool[i].y);
+      ctx.lineTo(samplePool[i - 1].x, samplePool[i - 1].y);
+      ctx.stroke();
+    }
+    // head
+    ctx.fillStyle = fever ? "hsl(" + ((t/4) % 360) + ",90%,62%)" : th.snake;
+    ctx.beginPath(); ctx.arc(head.x, head.y, HEAD_R + 0.5, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.28)";
+    ctx.beginPath(); ctx.arc(head.x - 5, head.y - 6.5, 7, 0, 6.29); ctx.fill();
+
+    var hx = Math.cos(heading), hy = Math.sin(heading);
+    var px = -hy, py = hx;
+    if(graceUntil && !reduced && Math.floor(t / 90) % 2 === 0){
+      ctx.strokeStyle = "rgba(255,80,80,.95)"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(head.x, head.y, CELL * 0.55, 0, 6.29); ctx.stroke();
+    }
+    // Eyes glance toward the target heading, so input registers
+    // visually the instant it is given, before the body follows.
+    var lookDelta = wrapAngle(targetAngle - heading);
+    if(lookDelta > 0.65) lookDelta = 0.65;
+    else if(lookDelta < -0.65) lookDelta = -0.65;
+    var look = heading + lookDelta * 0.75;
+    var lx = Math.cos(look), ly = Math.sin(look);
+    [-1, 1].forEach(function(side){
+      var exx = head.x + hx*7 + px*side*8, eyy = head.y + hy*7 + py*side*8;
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(exx, eyy, 6.4, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#14231b"; ctx.beginPath(); ctx.arc(exx + lx*2.6, eyy + ly*2.6, 3.4, 0, 6.29); ctx.fill();
+    });
+    // tongue flick
+    if(state === "playing" && Math.floor(t / 900) % 3 === 0){
+      ctx.strokeStyle = "#ff5a76"; ctx.lineWidth = 3.4;
+      var tx = head.x + hx * CELL * .52, ty = head.y + hy * CELL * .52;
+      ctx.beginPath(); ctx.moveTo(head.x + hx*CELL*.4, head.y + hy*CELL*.4); ctx.lineTo(tx, ty);
+      ctx.moveTo(tx, ty); ctx.lineTo(tx + hx*7 + px*5, ty + hy*7 + py*5);
+      ctx.moveTo(tx, ty); ctx.lineTo(tx + hx*7 - px*5, ty + hy*7 - py*5);
+      ctx.stroke();
+    }
+
+    // floating stick while dragging on the board
+    if(boardDrag){
+      ctx.globalAlpha = .28; ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(boardDrag.ox, boardDrag.oy, 54, 0, 6.29); ctx.fill();
+      ctx.globalAlpha = .55;
+      ctx.beginPath(); ctx.arc(boardDrag.ox + boardDrag.dx, boardDrag.oy + boardDrag.dy, 24, 0, 6.29); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // particles
+    particles.forEach(function(p){
+      ctx.globalAlpha = Math.max(0, 1 - p.life / p.ttl);
+      ctx.fillStyle = p.color;
+      if(p.confetti){
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + p.life * 5);
+        ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2); ctx.restore();
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1 - p.life/p.ttl*.6), 0, 6.29); ctx.fill();
+      }
+    });
+    ctx.globalAlpha = 1;
+
+    // floaters
+    ctx.textAlign = "center";
+    floaters.forEach(function(f){
+      var a = Math.max(0, 1 - f.life / f.ttl);
+      ctx.globalAlpha = a;
+      ctx.font = "700 " + (f.big ? 44 : 27) + "px Fredoka, sans-serif";
+      ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,.45)";
+      var yy = f.y - f.life * 62;
+      ctx.strokeText(f.text, f.x, yy);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, yy);
+    });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // fever vignette / crash-save warning edge
+    if(fever){
+      ctx.strokeStyle = "hsla(" + (t/5 % 360) + ",95%,65%,.9)";
+      ctx.lineWidth = 10; ctx.strokeRect(5, 5, SIZE - 10, SIZE - 10);
+    } else if(graceUntil){
+      ctx.strokeStyle = "rgba(255,80,80,.9)";
+      ctx.lineWidth = 10; ctx.strokeRect(5, 5, SIZE - 10, SIZE - 10);
+    }
+  }
+
+  /* ---------- main loop ---------- */
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(!lastFrame) lastFrame = t;
+    var dtMs = Math.min(50, t - lastFrame);
+    lastFrame = t;
+    var dt = dtMs / 1000;
+
+    if(state === "celebrating"){
+      turnHeading(dt, 1);
+      if(t >= celebrateUntil){
+        state = "playing";
+        startDelayUntil = t + 160;
+      }
+    }
+    if(state === "playing"){
+      if(graceUntil){
+        turnHeading(dt, 1.7);   // swing toward the escape direction
+        if(t >= graceUntil){
+          graceUntil = 0;
+          graceCooldownUntil = t + 900;
+        }
+      } else if(t < startDelayUntil){
+        turnHeading(dt, 1);
+      } else {
+        move(dt);
+      }
+    }
+    if(state === "playing"){
+      if(golden && t > goldenUntil) golden = null;
+      if(combo > 0 && t - lastEatAt >= 4000){ combo = 0; updateHud(); }
+      if(feverActive()){
+        dopamine = Math.max(0, (feverUntil - t) / 80);
+        if(Math.random() < .5 && trail.length){
+          var s = trail[Math.floor(Math.random() * trail.length)];
+          if(particles.length < 220) particles.push({x:s.x, y:s.y, vx:(Math.random()-.5)*40, vy:-50-Math.random()*60,
+            life:0, ttl:.6, size:3+Math.random()*4, color:"hsl(" + (t/4 % 360) + ",95%,68%)"});
+        }
+      } else if(dopamine > 0){
+        dopamine = Math.max(0, dopamine - dtMs * 0.0022);
+      }
+      updateHud();
+    }
+    particles = particles.filter(function(p){
+      p.life += dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if(!p.confetti) p.vy += 520 * dt; else p.vx *= 0.995;
+      return p.life < p.ttl && p.y < SIZE + 30;
+    });
+    floaters = floaters.filter(function(f){ f.life += dt; return f.life < f.ttl; });
+    draw();
+  }
+
+  /* ---------- input: keyboard ---------- */
+  var KEYDIRS = {arrowup:[0,-1], w:[0,-1], arrowdown:[0,1], s:[0,1],
+                 arrowleft:[-1,0], a:[-1,0], arrowright:[1,0], d:[1,0]};
+  var heldKeys = {};
+  function applyHeldKeys(){
+    var x = 0, y = 0;
+    for(var k in heldKeys){
+      if(heldKeys[k]){ x += KEYDIRS[k][0]; y += KEYDIRS[k][1]; }
+    }
+    if(x !== 0 || y !== 0) setTargetAngle(Math.atan2(y, x), true);
+  }
+  document.addEventListener("keydown", function(e){
+    var key = e.key.toLowerCase();
+    if(KEYDIRS[key]){
+      e.preventDefault();
+      ensureAudio();
+      if(state === "idle" || state === "over") start();
+      heldKeys[key] = true;
+      applyHeldKeys();
+    } else if(key === "q" || key === "e"){
+      // Fine-turn in 6° nudges (key repeat makes it a smooth sweep).
+      e.preventDefault();
+      ensureAudio();
+      if(state === "idle" || state === "over") start();
+      setTargetAngle(targetAngle + (key === "e" ? 1 : -1) * ANGLE_STEP * 2, true);
+    } else if(e.key === " " || e.key === "Enter" || key === "p"){
+      if(document.activeElement && document.activeElement.tagName === "BUTTON" && e.key === "Enter") return;
+      e.preventDefault(); ensureAudio();
+      if(state === "playing") pause(); else if(state !== "celebrating") start();
+    }
+  });
+  document.addEventListener("keyup", function(e){
+    var key = e.key.toLowerCase();
+    if(KEYDIRS[key]){
+      heldKeys[key] = false;
+      if(state === "playing") applyHeldKeys();
+    }
+  });
+  window.addEventListener("blur", function(){ heldKeys = {}; });
+
+  /* ---------- input: board (touch drag + mouse) ---------- */
+  function boardPoint(e){
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) / rect.width * SIZE,
+      y: (e.clientY - rect.top) / rect.height * SIZE
+    };
+  }
+  canvas.addEventListener("pointerdown", function(e){
+    ensureAudio();
+    if(state !== "playing" && state !== "celebrating") return;
+    e.preventDefault();
+    var p = boardPoint(e);
+    boardDrag = {id:e.pointerId, ox:p.x, oy:p.y, dx:0, dy:0};
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if(boardDrag && e.pointerId === boardDrag.id){
+      e.preventDefault();
+      var p = boardPoint(e);
+      var dx = p.x - boardDrag.ox, dy = p.y - boardDrag.oy;
+      var len = Math.hypot(dx, dy);
+      var clamp = Math.min(len, 54);
+      boardDrag.dx = len ? dx / len * clamp : 0;
+      boardDrag.dy = len ? dy / len * clamp : 0;
+      // Small dead zone so a resting thumb doesn't jitter the heading;
+      // beyond it, the drag direction is the heading, any of 360°.
+      if(len > 16) setTargetAngle(Math.atan2(dy, dx), true);
+    } else if(e.pointerType === "mouse" && e.buttons === 0 && state === "playing"){
+      // Desktop: the snake simply follows where you point.
+      var q = boardPoint(e);
+      var mx = q.x - head.x, my = q.y - head.y;
+      if(mx * mx + my * my > 40 * 40) setTargetAngle(Math.atan2(my, mx), false);
+    }
+  });
+  function endBoardDrag(e){
+    if(boardDrag && e.pointerId === boardDrag.id) boardDrag = null;
+  }
+  canvas.addEventListener("pointerup", endBoardDrag);
+  canvas.addEventListener("pointercancel", endBoardDrag);
+  canvas.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  /* ---------- input: thumb stick ---------- */
+  var stickPointerId = null;
+  function stickSteer(e){
+    var rect = el.stick.getBoundingClientRect();
+    var dx = e.clientX - (rect.left + rect.width / 2);
+    var dy = e.clientY - (rect.top + rect.height / 2);
+    var len = Math.hypot(dx, dy);
+    var clamp = Math.min(len, 50);
+    var kx = len ? dx / len * clamp : 0;
+    var ky = len ? dy / len * clamp : 0;
+    el.stickKnob.style.transform =
+      "translate(-50%,-50%) translate(" + kx + "px," + ky + "px)";
+    if(len > 9) setTargetAngle(Math.atan2(dy, dx), true);
+  }
+  el.stick.addEventListener("pointerdown", function(e){
+    if(stickPointerId !== null) return;   // one thumb at a time
+    e.preventDefault();
+    ensureAudio();
+    stickPointerId = e.pointerId;
+    el.stick.classList.remove("released");
+    try{ el.stick.setPointerCapture(e.pointerId); }catch(err){}
+    if(state === "idle" || state === "over") start();
+    stickSteer(e);
+  });
+  el.stick.addEventListener("pointermove", function(e){
+    if(e.pointerId !== stickPointerId) return;
+    e.preventDefault();
+    stickSteer(e);
+  });
+  function endStick(e){
+    if(e.pointerId !== stickPointerId) return;
+    stickPointerId = null;
+    el.stick.classList.add("released");
+    el.stickKnob.style.transform = "translate(-50%,-50%)";
+    // Heading persists after release — the snake keeps its course.
+  }
+  el.stick.addEventListener("pointerup", endStick);
+  el.stick.addEventListener("pointercancel", endStick);
+  el.stick.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  /* ---------- buttons ---------- */
+  el.playBtn.addEventListener("click", function(){
+    ensureAudio();
+    if(state === "playing") pause(); else if(state !== "celebrating") start();
+  });
+  el.overlayBtn.addEventListener("click", function(){ ensureAudio(); start(); });
+  el.restartBtn.addEventListener("click", function(){
+    ensureAudio();
+    state = "idle"; start();
+  });
+  el.soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    el.soundBtn.textContent = soundOn ? "Sound: On" : "Sound: Off";
+    el.soundBtn.setAttribute("aria-pressed", String(soundOn));
+    if(soundOn){ ensureAudio(); tone(880, .15, "sine", .12); }
+  });
+  el.speedBtn.addEventListener("click", function(){
+    ensureAudio();
+    // Normal -> Chill -> Turbo, so one tap from the default is gentler.
+    speedIdx = (speedIdx + SPEEDS.length - 1) % SPEEDS.length;
+    var name = SPEEDS[speedIdx].name;
+    el.speedBtn.textContent = "Speed: " + name;
+    el.speedBtn.setAttribute("aria-label", "Game speed: " + name + ". Activate to change speed.");
+    tone(660 + speedIdx * 160, .12, "sine", .1);
+  });
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden && state === "playing") pause();
+  });
+  window.addEventListener("resize", fitCanvas);
+
+  reset();
+  fitCanvas();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
